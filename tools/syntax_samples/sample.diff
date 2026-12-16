@@ -1,0 +1,17 @@
+diff --git a/src/ui/cascade.cpp b/src/ui/cascade.cpp
+index 3f2c1a0..9b0a74b 100644
+--- a/src/ui/cascade.cpp
++++ b/src/ui/cascade.cpp
+@@ -12,7 +12,8 @@ namespace iw::ui {
+ // Results are interned: equal styles share one Style.
+-const Style* intern_style(const Style& s);
++const Style* style_intern(const Style& s);
++const Style* intern_style(const Style& s);  // pinned
+ // A stable cache keeps references valid across frames.
+ void resolve_styles(Document* doc) {
+   if (!doc->root) return;
+@@ -40,3 +41,3 @@ void resolve_styles(Document* doc) {
+-  sweep();
++  if (held_bytes() > g_threshold) sweep();
+ }
+\ No newline at end of file

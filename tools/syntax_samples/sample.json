@@ -1,0 +1,21 @@
+{
+  "name": "inkwell",
+  "version": "0.4.2",
+  "private": true,
+  "description": "A native editor with \"quotes\" and \\ backslashes",
+  "scripts": {
+    "build": "build.bat release",
+    "test": "build\\debug\\tests.exe -v"
+  },
+  "keywords": ["editor", "native", "gpu"],
+  "limits": { "maxFiles": 1000, "ratio": 0.75, "exponent": -1.5e3, "nothing": null },
+  "features": [
+    { "id": 1, "enabled": true, "tags": [] },
+    { "id": 2, "enabled": false, "unicode": "caf\u00e9" }
+  ],
+  "nested": {
+    "deep": {
+      "deeper": [[1, 2], [3, 4]]
+    }
+  }
+}

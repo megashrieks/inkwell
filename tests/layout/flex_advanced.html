@@ -1,0 +1,111 @@
+<!-- Flexbox: baselines, nesting, percentages, aspect ratios, intrinsic sizes, out of flow children. -->
+<div data-fixture="flex_baseline" style="display:flex;align-items:baseline;width:300px">
+  <div style="width:30px;height:40px"></div>
+  <div style="width:40px;padding-top:15px"><div style="display:inline-block;width:10px;height:10px"></div></div>
+  <div style="width:40px"><div style="display:inline-block;width:10px;height:30px"></div></div>
+</div>
+<div data-fixture="flex_baseline_mixed" style="display:flex;width:300px;height:80px">
+  <div style="width:30px;align-self:baseline;margin-top:10px"><div style="display:inline-block;width:10px;height:20px"></div></div>
+  <div style="width:30px;align-self:baseline"><div style="display:inline-block;width:10px;height:35px"></div></div>
+  <div style="width:30px;height:10px;align-self:center"></div>
+</div>
+<div data-fixture="flex_nested" style="display:flex;width:400px;gap:10px">
+  <div style="flex:1;display:flex;gap:5px"><div style="flex:1;height:10px"></div><div style="width:30px;height:20px"></div></div>
+  <div style="width:100px;display:flex;flex-direction:column"><div style="height:10px"></div><div style="flex:1"></div></div>
+</div>
+<div data-fixture="flex_nested_stretch_column" style="display:flex;width:300px">
+  <div style="width:100px;height:80px"></div>
+  <div style="flex:1;display:flex;flex-direction:column"><div style="height:10px"></div><div style="flex:1"></div></div>
+</div>
+<div data-fixture="flex_percent_height_in_stretched" style="display:flex;width:300px;height:100px">
+  <div style="width:100px"><div style="height:50%"></div></div>
+  <div style="width:100px;align-self:flex-start"><div style="height:50%"></div><div style="height:10px"></div></div>
+</div>
+<div data-fixture="flex_aspect_ratio_row" style="display:flex;width:300px;height:60px">
+  <div style="aspect-ratio:2"></div>
+  <div style="aspect-ratio:1;height:30px"></div>
+</div>
+<div data-fixture="flex_aspect_ratio_column" style="display:flex;flex-direction:column;width:200px">
+  <div style="aspect-ratio:4"></div>
+  <div style="aspect-ratio:2;width:50px"></div>
+</div>
+<div data-fixture="flex_cross_min_max" style="display:flex;width:300px;height:100px">
+  <div style="width:20px;max-height:50px"></div>
+  <div style="width:20px;min-height:120px"></div>
+  <div style="width:20px;height:10px;min-height:30px"></div>
+</div>
+<div data-fixture="flex_item_percent_margins" style="display:flex;width:400px">
+  <div style="width:100px;height:10px;margin-left:10%;margin-top:5%"></div>
+</div>
+<div data-fixture="flex_inline_flex_shrink" style="width:400px">
+  <div style="display:inline-flex;gap:5px;padding:3px"><div style="width:40px;height:10px"></div><div style="width:60px;height:20px"></div></div>
+</div>
+<div data-fixture="flex_in_inline_block" style="width:400px">
+  <div style="display:inline-block"><div style="display:flex"><div style="width:40px;height:10px"></div><div style="flex:1;width:30px;height:10px"></div></div></div>
+</div>
+<div data-fixture="flex_abspos_center_static" style="display:flex;justify-content:center;align-items:center;width:200px;height:100px;position:relative">
+  <div style="position:absolute;width:40px;height:20px"></div>
+  <div style="width:20px;height:20px"></div>
+</div>
+<div data-fixture="flex_abspos_end_static" style="display:flex;justify-content:flex-end;align-items:flex-end;width:200px;height:100px;position:relative">
+  <div style="position:absolute;width:40px;height:20px"></div>
+</div>
+<div data-fixture="flex_abspos_insets" style="display:flex;width:200px;height:100px;position:relative;padding:10px">
+  <div style="position:absolute;top:0;right:0;width:40px;height:20px"></div>
+  <div style="flex:1;height:20px"></div>
+</div>
+<div data-fixture="flex_basis_content_vs_width" style="display:flex;width:400px">
+  <div style="width:100px;flex-basis:auto"><div style="width:50px;height:10px"></div></div>
+  <div style="width:100px;flex-basis:content"><div style="width:50px;height:10px"></div></div>
+  <div><div style="width:70px;height:10px"></div></div>
+</div>
+<div data-fixture="flex_grow_content_basis" style="display:flex;width:400px">
+  <div style="flex:1 1 auto"><div style="width:50px;height:10px"></div></div>
+  <div style="flex:1 1 auto"><div style="width:150px;height:10px"></div></div>
+</div>
+<div data-fixture="flex_max_violation_redistribute" style="display:flex;width:400px">
+  <div style="flex:1;max-width:60px;height:10px"></div>
+  <div style="flex:1;max-width:80px;height:10px"></div>
+  <div style="flex:2;height:10px"></div>
+</div>
+<div data-fixture="flex_column_stretch_width" style="display:flex;flex-direction:column;width:200px;padding:0 10px">
+  <div style="height:10px"></div>
+  <div style="height:10px;margin:0 20px"></div>
+  <div style="height:10px;max-width:50px"></div>
+</div>
+<div data-fixture="flex_column_center_fit" style="display:flex;flex-direction:column;align-items:center;width:200px">
+  <div><div style="display:inline-block;width:60px;height:10px"></div></div>
+  <div><div style="display:inline-block;width:150px;height:10px"></div><div style="display:inline-block;width:150px;height:10px"></div></div>
+</div>
+<div data-fixture="flex_nowrap_overflow" style="display:flex;width:100px">
+  <div style="width:80px;height:10px;flex-shrink:0"></div>
+  <div style="width:80px;height:10px;flex-shrink:0"></div>
+</div>
+<div data-fixture="flex_display_contents_children" style="display:flex;width:300px;gap:5px">
+  <div style="display:contents"><div style="width:30px;height:10px"></div><div style="flex:1;height:10px"></div></div>
+  <div style="width:40px;height:10px"></div>
+</div>
+<div data-fixture="flex_relative_items" style="display:flex;width:300px">
+  <div style="width:30px;height:10px;position:relative;left:5px;top:5px"></div>
+  <div style="width:30px;height:10px"></div>
+</div>
+<div data-fixture="flex_item_content_box" style="display:flex;width:300px">
+  <div style="box-sizing:content-box;width:50px;padding:0 10px;height:10px"></div>
+  <div style="box-sizing:content-box;flex:1;padding:0 10px;border:0 solid;border-left-width:5px;height:10px"></div>
+</div>
+<div data-fixture="flex_column_percent_basis" style="display:flex;flex-direction:column;width:100px;height:200px">
+  <div style="flex-basis:25%"></div>
+  <div style="flex-basis:50%;flex-shrink:0"></div>
+</div>
+<div data-fixture="flex_column_auto_margins" style="display:flex;flex-direction:column;width:200px;height:100px">
+  <div style="height:10px;width:50px;margin:auto"></div>
+  <div style="height:10px;width:50px;margin-left:auto"></div>
+</div>
+<div data-fixture="flex_empty_container" style="width:200px">
+  <div style="display:flex;padding:5px"></div>
+  <div style="display:flex;flex-direction:column;height:20px;margin-top:10px"></div>
+</div>
+<div data-fixture="flex_text_like_wrap_item" style="display:flex;width:200px;gap:8px">
+  <div style="width:20px;height:20px;flex-shrink:0"></div>
+  <div style="flex:1;min-width:0"><div style="display:inline-block;width:100px;height:10px"></div><div style="display:inline-block;width:100px;height:10px"></div></div>
+</div>

@@ -1,0 +1,16 @@
+# Shell scripts run in WSL from this checkout: keep LF even with core.autocrlf.
+*.sh text eol=lf
+tools/format-sample.txt text eol=lf
+docs/api/**/*.md text eol=lf
+llms-full.txt text eol=lf
+# The editor app's markdown fixtures: their exact bytes (line ends, byte order mark) are the test.
+tests/data/editor/** -text
+# Generated theme table: the same bytes (and SHA-256) in every checkout.
+src/ui/themes_data.inc text eol=lf
+# Generated from it: tools/theme_table.cpp --check compares the docs copy byte for byte.
+tools/docsite/themes.js text eol=lf
+# Generated icon table: tools/icons.ps1 writes LF and test_review_tools.ps1 compares SHA-256.
+src/ui/icons_data.inc text eol=lf
+# Self-hosted WOFF2 and static TTF documentation fonts: binary bytes must never undergo line-ending conversion.
+*.woff2 -text
+*.ttf -text

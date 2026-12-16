@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Reference for tests/test_gpu.cpp (border_patterns_match_edge): dashed and dotted borders as Edge
+     renders them, at device scale 1. Regenerate with tools/edge_reference.ps1. Every box has a
+     twin in the test, with the same coordinates. -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  div { position: absolute; box-sizing: border-box; }
+</style>
+</head>
+<body>
+  <div style="left: 20px; top: 20px; width: 200px; height: 100px; border: 1px dashed #000; border-radius: 8px"></div>
+  <div style="left: 260px; top: 20px; width: 200px; height: 100px; border: 2px dashed #000; border-radius: 12px"></div>
+  <div style="left: 20px; top: 150px; width: 200px; height: 100px; border: 1px dashed #000"></div>
+  <div style="left: 260px; top: 150px; width: 200px; height: 100px; border: 4px dashed #000; border-radius: 16px"></div>
+  <div style="left: 20px; top: 280px; width: 200px; height: 100px; border: 2px dotted #000; border-radius: 12px"></div>
+  <div style="left: 260px; top: 280px; width: 200px; height: 100px; border: 4px dotted #000; border-radius: 16px"></div>
+  <div style="left: 20px; top: 410px; width: 200px; height: 100px; border: 1px dotted #000"></div>
+  <div style="left: 260px; top: 410px; width: 200px; height: 100px; border: 3px dashed #000"></div>
+</body>
+</html>

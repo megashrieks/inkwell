@@ -1,0 +1,80 @@
+name: pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache LLVM 23.1.7
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LOCALAPPDATA }}\llvm-23.1.7
+          key: llvm-23.1.7-windows-x64
+      - name: Install LLVM 23.1.7
+        shell: pwsh
+        run: |
+          $name = 'clang+llvm-23.1.7-x86_64-pc-windows-msvc'
+          $dir = Join-Path $env:LOCALAPPDATA 'llvm-23.1.7'
+          $bin = Join-Path $dir "$name\bin"
+          if (-not (Test-Path -LiteralPath (Join-Path $bin 'clang-cl.exe'))) {
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            $archive = Join-Path $env:RUNNER_TEMP 'llvm.tar.xz'
+            curl.exe -fsSL -o $archive "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/$name.tar.xz"
+            & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $dir
+          }
+          & (Join-Path $bin 'clang-cl.exe') --version
+          "IW_LLVM=$bin" >> $env:GITHUB_ENV
+      - name: Build documentation site
+        shell: cmd
+        run: call build.bat docs
+      - name: Remove internal docsite stamp before upload
+        shell: pwsh
+        run: |
+          $stamp = 'build\site\.docsite'
+          if (Test-Path -LiteralPath $stamp) {
+            Remove-Item -LiteralPath $stamp -Force
+          }
+      - name: Upload built site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docsite
+          path: build/site
+          include-hidden-files: false
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: docsite
+          path: _site
+      - name: Add .nojekyll
+        run: touch _site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

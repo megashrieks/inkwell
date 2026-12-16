@@ -1,0 +1,37 @@
+<!-- List items: ::marker boxes. Fixtures never set font-size (0), so markers have no glyphs: a marker
+     box is line-height tall and a symbol takes no width. -->
+<div data-fixture="list_outside_empty_items" style="width:300px;line-height:20px">
+  <div style="display:list-item;list-style-type:disc"></div>
+  <div style="display:list-item;list-style-type:decimal"></div>
+  <div style="display:list-item;list-style-type:none"></div>
+  <div style="display:list-item;list-style-type:disc;padding-top:5px;padding-bottom:3px"></div>
+  <div style="display:list-item;list-style-type:square;margin:6px 0"></div>
+  <div style="display:block"></div>
+</div>
+<div data-fixture="list_outside_block_children" style="width:300px;line-height:20px">
+  <div style="display:list-item;list-style-type:disc"><div style="height:10px"></div></div>
+  <div style="display:list-item;list-style-type:disc"><div style="height:30px"></div></div>
+  <div style="display:list-item;list-style-type:decimal;margin-top:7px"><div style="height:4px;margin-top:3px"></div></div>
+  <div style="display:list-item;list-style-type:none"><div style="height:10px"></div></div>
+</div>
+<div data-fixture="list_outside_inline_content" style="width:300px;line-height:20px">
+  <div style="display:list-item;list-style-type:disc"><div style="display:inline-block;width:40px;height:10px"></div></div>
+  <div style="display:list-item;list-style-type:decimal;line-height:6px"><div style="display:inline-block;width:40px;height:30px"></div></div>
+  <div style="display:list-item;list-style-type:disc;padding-left:12px"><div style="display:inline-block;width:40px;height:10px"></div><div style="height:5px"></div></div>
+</div>
+<div data-fixture="list_inside" style="width:300px;line-height:20px;list-style-position:inside">
+  <div style="display:list-item;list-style-type:disc"><div style="display:inline-block;width:40px;height:10px"></div></div>
+  <div style="display:list-item;list-style-type:decimal"><div style="display:inline-block;width:40px;height:10px"></div></div>
+  <div style="display:list-item;list-style-type:disc"><div style="height:10px"></div></div>
+  <div style="display:list-item;list-style-type:square"></div>
+  <div style="display:list-item;list-style-type:none"><div style="display:inline-block;width:40px;height:10px"></div></div>
+</div>
+<div data-fixture="list_inside_intrinsic" style="width:300px;line-height:20px;list-style-position:inside">
+  <div style="display:inline-block">
+    <div style="display:list-item;list-style-type:circle"><div style="display:inline-block;width:40px;height:10px"></div></div>
+  </div>
+  <div style="display:flex">
+    <div style="display:list-item;list-style-type:decimal"><div style="display:inline-block;width:30px;height:10px"></div></div>
+    <div style="display:list-item;list-style-type:disc;list-style-position:outside"></div>
+  </div>
+</div>

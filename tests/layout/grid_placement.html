@@ -1,0 +1,117 @@
+<!-- Grid: placement (lines, spans, negative lines, implicit tracks, auto-placement, dense),
+     auto-fill / auto-fit, spanning items across intrinsic and flexible tracks, alignment. -->
+<div data-fixture="grid_explicit_lines" style="display:grid;grid-template-columns:repeat(4, 50px);grid-template-rows:repeat(3, 20px);width:300px">
+  <div style="grid-column:2 / 4;grid-row:2"></div>
+  <div style="grid-column-start:1;grid-row:1 / 3"></div>
+  <div style="grid-column:4;grid-row:3"></div>
+</div>
+<div data-fixture="grid_negative_lines" style="display:grid;grid-template-columns:repeat(3, 60px);grid-template-rows:20px 20px;width:300px">
+  <div style="grid-column:1 / -1"></div>
+  <div style="grid-column:-2 / -1;grid-row:2"></div>
+  <div style="grid-column:-3;grid-row:2"></div>
+</div>
+<div data-fixture="grid_swapped_lines" style="display:grid;grid-template-columns:repeat(3, 50px);width:300px">
+  <div style="grid-column:3 / 1;height:10px"></div>
+</div>
+<div data-fixture="grid_span" style="display:grid;grid-template-columns:repeat(3, 50px);grid-auto-rows:20px;width:300px">
+  <div style="grid-column:span 2"></div><div></div><div></div><div style="grid-column:span 3"></div>
+</div>
+<div data-fixture="grid_span_both_ends" style="display:grid;grid-template-columns:repeat(4, 40px);grid-auto-rows:20px;width:300px">
+  <div style="grid-column:2 / span 2"></div><div style="grid-column:span 2 / 5;grid-row:2"></div>
+</div>
+<div data-fixture="grid_implicit_after" style="display:grid;grid-template-columns:50px 50px;grid-auto-columns:30px;grid-auto-rows:20px;width:300px">
+  <div style="grid-column:4"></div><div></div>
+</div>
+<div data-fixture="grid_implicit_before" style="display:grid;grid-template-columns:50px 50px;grid-auto-columns:30px;grid-auto-rows:20px;width:300px">
+  <div style="grid-column:-5"></div><div style="grid-column:1"></div>
+</div>
+<div data-fixture="grid_auto_sparse_holes" style="display:grid;grid-template-columns:repeat(3, 40px);grid-auto-rows:20px;width:300px">
+  <div></div><div style="grid-column:span 3"></div><div></div><div style="grid-column:span 2"></div><div></div>
+</div>
+<div data-fixture="grid_auto_dense" style="display:grid;grid-template-columns:repeat(3, 40px);grid-auto-rows:20px;grid-auto-flow:row dense;width:300px">
+  <div></div><div style="grid-column:span 3"></div><div></div><div style="grid-column:span 2"></div><div></div>
+</div>
+<div data-fixture="grid_locked_row" style="display:grid;grid-template-columns:repeat(3, 40px);grid-auto-rows:20px;width:300px">
+  <div></div><div style="grid-row:1"></div><div style="grid-row:2"></div><div style="grid-row:1"></div><div></div>
+</div>
+<div data-fixture="grid_definite_column_auto_row" style="display:grid;grid-template-columns:repeat(3, 40px);grid-auto-rows:20px;width:300px">
+  <div></div><div></div><div style="grid-column:1"></div><div style="grid-column:3"></div><div style="grid-column:2"></div>
+</div>
+<div data-fixture="grid_auto_fill" style="display:grid;grid-template-columns:repeat(auto-fill, 100px);grid-auto-rows:20px;gap:10px;width:350px">
+  <div></div><div></div><div></div><div></div>
+</div>
+<div data-fixture="grid_auto_fill_minmax" data-tolerance="0.016" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(100px, 1fr));grid-auto-rows:20px;width:350px">
+  <div></div><div></div><div></div><div></div><div></div>
+</div>
+<div data-fixture="grid_auto_fit_collapse" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(80px, 1fr));grid-auto-rows:20px;width:400px">
+  <div></div><div></div>
+</div>
+<div data-fixture="grid_auto_fill_empty_tracks" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(80px, 1fr));grid-auto-rows:20px;width:400px">
+  <div></div><div></div>
+</div>
+<div data-fixture="grid_auto_fill_with_fixed" style="display:grid;grid-template-columns:50px repeat(auto-fill, 60px) 30px;grid-auto-rows:20px;width:300px">
+  <div></div><div></div><div></div><div></div><div></div><div></div>
+</div>
+<div data-fixture="grid_auto_fill_max_width" style="display:grid;grid-template-columns:repeat(auto-fill, 100px);grid-auto-rows:20px;max-width:250px">
+  <div></div><div></div><div></div>
+</div>
+<div data-fixture="grid_span_auto_tracks" style="display:grid;grid-template-columns:auto auto auto;width:400px;justify-content:start">
+  <div><div style="width:30px;height:10px"></div></div>
+  <div><div style="width:20px;height:10px"></div></div>
+  <div style="grid-column:span 2;grid-row:2"><div style="width:150px;height:10px"></div></div>
+</div>
+<div data-fixture="grid_span_auto_and_fixed" style="display:grid;grid-template-columns:auto 50px;width:400px;justify-content:start">
+  <div style="grid-column:span 2"><div style="width:120px;height:10px"></div></div>
+</div>
+<div data-fixture="grid_span_fr_and_auto" style="display:grid;grid-template-columns:auto 1fr;width:300px">
+  <div style="grid-column:span 2"><div style="display:inline-block;width:250px;height:10px"></div></div>
+  <div><div style="width:40px;height:10px"></div></div><div style="height:10px"></div>
+</div>
+<div data-fixture="grid_span_flexible_min" style="display:grid;grid-template-columns:1fr 1fr;width:100px">
+  <div style="grid-column:span 2"><div style="display:inline-block;width:150px;height:10px"></div></div>
+</div>
+<div data-fixture="grid_span_rows" style="display:grid;grid-template-columns:50px 50px;width:200px">
+  <div style="grid-row:span 2;height:50px"></div><div style="height:10px"></div><div style="height:10px"></div>
+</div>
+<div data-fixture="grid_justify_items" style="display:grid;grid-template-columns:100px 100px 100px;justify-items:center;width:400px">
+  <div style="width:20px;height:10px"></div><div style="width:20px;height:10px;justify-self:end"></div><div style="width:20px;height:10px;justify-self:start"></div>
+  <div style="height:10px"></div>
+</div>
+<div data-fixture="grid_align_items" style="display:grid;grid-template-columns:50px 50px 50px 50px;grid-template-rows:60px;align-items:end;width:300px">
+  <div style="height:10px"></div><div style="height:10px;align-self:center"></div><div style="height:10px;align-self:start"></div><div style="align-self:stretch"></div>
+</div>
+<div data-fixture="grid_auto_margins" style="display:grid;grid-template-columns:100px 100px;grid-template-rows:50px;width:300px">
+  <div style="width:20px;height:10px;margin:auto"></div><div style="width:20px;height:10px;margin-left:auto"></div>
+</div>
+<div data-fixture="grid_justify_content" data-tolerance="0.03" style="width:400px">
+  <div style="display:grid;grid-template-columns:50px 50px;justify-content:center;grid-auto-rows:10px"><div></div><div></div></div>
+  <div style="display:grid;grid-template-columns:50px 50px;justify-content:space-between;grid-auto-rows:10px"><div></div><div></div></div>
+  <div style="display:grid;grid-template-columns:50px 50px;justify-content:end;grid-auto-rows:10px"><div></div><div></div></div>
+  <div style="display:grid;grid-template-columns:50px 50px;justify-content:space-evenly;grid-auto-rows:10px;column-gap:10px"><div></div><div></div></div>
+</div>
+<div data-fixture="grid_align_content" style="display:grid;grid-template-rows:20px 20px;height:100px;align-content:space-between;width:100px">
+  <div></div><div></div>
+</div>
+<div data-fixture="grid_align_content_center" style="display:grid;grid-template-rows:20px 20px;height:100px;align-content:center;width:100px;row-gap:10px">
+  <div></div><div></div>
+</div>
+<div data-fixture="grid_fixed_item_in_area" style="display:grid;grid-template-columns:100px 100px;grid-template-rows:40px;width:300px">
+  <div style="width:150px;height:10px"></div><div style="max-width:30px"></div>
+</div>
+<div data-fixture="grid_abspos_area" style="display:grid;grid-template-columns:100px 100px 100px;grid-template-rows:30px 30px;position:relative;width:300px;padding:10px">
+  <div style="position:absolute;grid-column:2 / 4;grid-row:2;inset:0"></div>
+  <div style="position:absolute;grid-column:2;top:5px;left:5px;width:10px;height:10px"></div>
+  <div></div>
+</div>
+<div data-fixture="grid_baseline_row" style="display:grid;grid-template-columns:50px 50px 50px;align-items:baseline;width:300px">
+  <div style="padding-top:10px"><div style="display:inline-block;width:10px;height:10px"></div></div>
+  <div><div style="display:inline-block;width:10px;height:30px"></div></div>
+  <div style="height:15px"></div>
+</div>
+<div data-fixture="grid_order" style="display:grid;grid-template-columns:repeat(3, 30px);grid-auto-rows:10px;width:200px">
+  <div style="order:2"></div><div></div><div style="order:-1"></div>
+</div>
+<div data-fixture="grid_display_contents_items" style="display:grid;grid-template-columns:auto 1fr;width:300px;gap:4px">
+  <div style="display:contents"><div style="width:30px;height:10px"></div><div style="height:12px"></div></div>
+  <div style="display:contents"><div style="width:60px;height:10px"></div><div style="height:12px"></div></div>
+</div>

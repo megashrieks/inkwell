@@ -1,0 +1,134 @@
+# inkwell: build and run the tests on Windows, Linux and macOS, then run the spike's and the gallery's
+# startup and frame benchmarks in a real window. Debug builds run under ASan + UBSan.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - name: LLVM 23.1.7 (the runner's clang-cl is older; build.bat takes IW_LLVM first)
+        run: |
+          $name = 'clang+llvm-23.1.7-x86_64-pc-windows-msvc'
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\llvm.tar.xz" "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/$name.tar.xz"
+          & "$env:SystemRoot\System32\tar.exe" -xf "$env:RUNNER_TEMP\llvm.tar.xz" -C $env:RUNNER_TEMP
+          & "$env:RUNNER_TEMP\$name\bin\clang-cl.exe" --version
+          "IW_LLVM=$env:RUNNER_TEMP\$name\bin" >> $env:GITHUB_ENV
+      - name: Documentation site (every C++ fence of the pages, debug and release, then the links and the search index)
+        shell: cmd
+        run: build.bat docs noimages
+      - name: Debug (ASan + UBSan)
+        shell: cmd
+        run: build.bat
+      - name: Release
+        shell: cmd
+        run: build.bat release
+      - name: Benchmark executables (build, then each once with tiny counts so none rots)
+        shell: pwsh
+        run: |
+          & $env:ComSpec /c "call build.bat bench 2>&1"
+          if ($LASTEXITCODE) { throw 'build.bat bench failed' }
+          tools/perf.ps1 -NoBuild -Smoke
+      - name: Spike benchmark (Win32 window, Direct3D 11)
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP spike.json
+          $p = Start-Process build\release\spike.exe -ArgumentList "--bench", $out -PassThru
+          $null = $p.Handle  # keeps the exit code readable after exit
+          if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id; throw "spike --bench timed out" }
+          if ($p.ExitCode -ne 0) { throw "spike --bench exited with $($p.ExitCode)" }
+          $r = Get-Content $out -Raw | ConvertFrom-Json
+          $r.gpu
+          $r.startup_ms | ConvertTo-Json -Compress
+          [ordered]@{ rects_full = $r.rects_full.total_ms.median; rects_hover = $r.rects_hover.total_ms.median; text_full = $r.text_full.total_ms.median } | ConvertTo-Json -Compress
+      - name: Gallery benchmark (the UI pipeline in a Win32 window, Direct3D 11)
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP gallery.json
+          $p = Start-Process build\release\gallery.exe -ArgumentList "--bench", $out -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id; throw "gallery --bench timed out" }
+          if ($p.ExitCode -ne 0) { throw "gallery --bench exited with $($p.ExitCode) (not idle at the end?)" }
+          $r = Get-Content $out -Raw | ConvertFrom-Json
+          $r.backend
+          $r.startup_ms | ConvertTo-Json -Compress
+          $r.first_frame | ConvertTo-Json -Compress
+          foreach ($k in 'hover_enter', 'switch_toggle', 'theme_dark', 'focus_tab', 'list_scroll', 'list_row_hover', 'resize', 'accordion', 'spinners') {
+            $s = $r.$k
+            "{0}: total {1} ms (style {2}, layout {3}, paint {4}, submit {5}), damage {6} kpx" -f $k, $s.total_ms.median, $s.style_ms.median, $s.layout_ms.median, $s.paint_ms.median, $s.submit_ms.median, $s.damage_kpx.median
+          }
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install clang 23 (LLVM apt repository), the X11/GL headers, Xvfb and Mesa
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+          echo 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' | sudo tee /etc/apt/sources.list.d/llvm-23.list >/dev/null
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-23 lld-23 libclang-rt-23-dev libx11-dev libxkbcommon-dev libegl-dev \
+            libgl-dev fonts-dejavu-core xvfb libgl1-mesa-dri
+      - name: Debug (ASan + UBSan; the platform tests in an X server)
+        run: IW_TEST_PRIVATE_XI_DISPLAY=1 xvfb-run -a ./build.sh
+      - name: Release
+        run: IW_TEST_PRIVATE_XI_DISPLAY=1 xvfb-run -a ./build.sh release
+      - name: Benchmark executables (build, then each once with tiny counts so none rots)
+        shell: pwsh
+        run: |
+          ./build.sh bench
+          if ($LASTEXITCODE) { throw './build.sh bench failed' }
+          xvfb-run -a pwsh tools/perf.ps1 -NoBuild -Smoke
+      - name: Spike benchmark (X11 window, OpenGL on llvmpipe)
+        run: |
+          timeout 180 xvfb-run -a -s "-screen 0 1920x1200x24" build/release/spike --bench "$RUNNER_TEMP/spike.json"
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(r['gpu']); print(r['startup_ms']); print({k: r[k]['total_ms']['median'] for k in ('rects_full','rects_hover','text_full')})" "$RUNNER_TEMP/spike.json"
+      - name: Gallery benchmark (the UI pipeline in an X11 window, OpenGL on llvmpipe)
+        run: |
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1200x24" build/release/gallery --bench "$RUNNER_TEMP/gallery.json"
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(r['backend']); print(r['startup_ms']); print(r['first_frame']); [print(k, {f: r[k][f]['median'] for f in ('total_ms','style_ms','layout_ms','paint_ms','submit_ms','damage_kpx')}) for k in ('hover_enter','switch_toggle','theme_dark','focus_tab','list_scroll','list_row_hover','resize','accordion','spinners')]" "$RUNNER_TEMP/gallery.json"
+      - name: Fuzz smoke (libFuzzer + ASan + UBSan, 30 s per target)
+        shell: pwsh
+        run: tools/fuzz.ps1 -Seconds 30
+      - name: Upload fuzz findings
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings
+          path: build/fuzz/artifacts
+          if-no-files-found: ignore
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Upstream clang 23 (Apple clang lacks __builtin_clear_padding; 23.1.7 has no macOS build)
+        run: |
+          llvm=$RUNNER_TEMP/LLVM-23.1.5-macOS-ARM64
+          curl -fsSL https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.5/LLVM-23.1.5-macOS-ARM64.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+          "$llvm/bin/clang++" --version
+          echo "CXX=$llvm/bin/clang++" >> "$GITHUB_ENV"
+          echo "SDKROOT=$(xcrun --show-sdk-path)" >> "$GITHUB_ENV"
+      - name: Debug (ASan + UBSan)
+        run: ./build.sh
+      - name: Release
+        run: ./build.sh release
+      - name: Benchmark executables (build, then each once with tiny counts so none rots)
+        shell: pwsh
+        run: |
+          ./build.sh bench
+          if ($LASTEXITCODE) { throw './build.sh bench failed' }
+          tools/perf.ps1 -NoBuild -Smoke
+      - name: Spike benchmark (Cocoa window, Metal)
+        run: |
+          perl -e 'alarm 180; exec @ARGV' build/release/spike --bench "$RUNNER_TEMP/spike.json"
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(r['gpu']); print(r['startup_ms']); print({k: r[k]['total_ms']['median'] for k in ('rects_full','rects_hover','text_full')})" "$RUNNER_TEMP/spike.json"
+      - name: Gallery benchmark (the UI pipeline in a Cocoa window, Metal)
+        run: |
+          perl -e 'alarm 300; exec @ARGV' build/release/gallery --bench "$RUNNER_TEMP/gallery.json"
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(r['backend']); print(r['startup_ms']); print(r['first_frame']); [print(k, {f: r[k][f]['median'] for f in ('total_ms','style_ms','layout_ms','paint_ms','submit_ms','damage_kpx')}) for k in ('hover_enter','switch_toggle','theme_dark','focus_tab','list_scroll','list_row_hover','resize','accordion','spinners')]" "$RUNNER_TEMP/gallery.json"

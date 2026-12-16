@@ -1,0 +1,16 @@
+# Developing Inkwell
+
+> Follow the first stage that does unexpected work. For example, changing a line width can rebuild lines without reshaping glyphs.
+
+## Internals
+- [Frame and input](frame.md): Follow a counter click through dispatch, reconciliation, invalidation and presentation.
+- [Properties to pixels](rendering.md): Trace a changed width through cascade, layout, text, damage, backend replacement and the render thread.
+- [Ownership and verification](verification.md): Track scratch lifetime, worker limits, input tests, fuzz replay, work counts and memory attribution.
+
+## Decisions
+- [Bulk append](../decisions/0001-bulk-append.md): Why known-size batches use an existing array operation instead of a new writer API.
+- [Release instruction baseline](../decisions/0002-release-isa.md): Why x86-64-v2 was approved without profile feedback.
+
+## Workflow
+- [Contributing](../../CONTRIBUTING.md): Select a regression by test-name substring before handing off.
+- [Review](../dev/reviewing.md): Report the exact range and distinguish verified behavior from untested platforms.

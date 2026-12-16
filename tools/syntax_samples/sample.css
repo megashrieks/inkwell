@@ -1,0 +1,42 @@
+@import url("theme.css");
+@charset "utf-8";
+
+/* Theme tokens */
+:root {
+  --radius: 0.42rem;
+  --background: oklch(0.97 0.012 155);
+  --primary: #263d4c;
+}
+
+.dark {
+  --background: oklch(0.22 0.018 187);
+}
+
+body,
+html > main {
+  margin: 0;
+  font-family: "Sample Face", system-ui, sans-serif;
+  background-color: var(--background);
+  line-height: 1.5;
+}
+
+.card:hover,
+#sidebar a[data-active="true"]::before {
+  color: rgb(10 10 10 / 50%);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  transform: translateX(-50%) scale(1.05);
+  transition: opacity 150ms ease-in-out !important;
+}
+
+@media (min-width: 768px) and (prefers-color-scheme: dark) {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--radius) * 2);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

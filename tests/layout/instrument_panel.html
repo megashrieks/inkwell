@@ -1,0 +1,51 @@
+<!-- Original box workloads; each sweep changes a layout decision, not just a label. -->
+<template id="channel-strip">
+  <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:flex-end;padding:4px">
+    <div style="width:29px;height:13px"></div>
+    <div style="width:41px;height:21px"></div>
+    <div style="width:17px;height:8px"></div>
+  </div>
+</template>
+<template id="sample-bin">
+  <div style="width:75px;height:39px;overflow:auto">
+    <div style="width:113px;display:grid;grid-template-columns:31px 1fr;gap:5px">
+      <div style="height:17px"></div>
+      <div style="height:23px"></div>
+      <div style="height:29px;grid-column:span 2;position:relative">
+        <div style="position:absolute;right:9px;bottom:3px;width:7px;height:11px"></div>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="scale-legend">
+  <div style="display:flex;align-items:center;gap:6px;padding:3px">
+    <div style="width:19px;height:7px;flex-shrink:0"></div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:3px;flex-grow:1">
+      <div style="height:16px"></div>
+      <div style="height:9px;align-self:end"></div>
+    </div>
+    <div data-key style="width:12px;height:25px;flex-shrink:0"></div>
+  </div>
+</template>
+<script>
+  function instrumentCase(template, name) {
+    const box = document.getElementById(template).content.firstElementChild.cloneNode(true);
+    box.dataset.fixture = 'instrument_' + name;
+    document.body.append(box);
+    return box;
+  }
+  // 85 fits channels one and two. 109 fits all three, including two gaps and padding.
+  for (const width of [84, 85, 108, 109]) {
+    instrumentCase('channel-strip', 'strip_' + width).dataset.viewport = width + 'x73';
+  }
+  // Origin, a partly scrolled bin, and independent clamping against both end stops.
+  for (const [name, x, y] of [['zero', 0, 0], ['part', 12, 8], ['x_end', 90, 4], ['y_end', 2, 70]]) {
+    instrumentCase('sample-bin', 'bin_' + name).dataset.scroll = x + ',' + y;
+  }
+  // Removing the legend key returns both its track and its gap to the split scale.
+  for (const enabled of [true, false]) {
+    const scale = instrumentCase('scale-legend', enabled ? 'key_on' : 'key_off');
+    scale.dataset.viewport = '106x46';
+    if (!enabled) scale.querySelector('[data-key]').style.display = 'none';
+  }
+</script>

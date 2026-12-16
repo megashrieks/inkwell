@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkwell &mdash; Editor</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    .card:hover { color: #0a0a0a; }
+  </style>
+</head>
+<body class="dark">
+  <!-- The main layout -->
+  <header id="top" data-state="open">
+    <h1>Hello, <em>world</em>!</h1>
+    <a href="https://example.com/?q=1&amp;r=2" target="_blank" rel="noopener">Link</a>
+  </header>
+  <main>
+    <img src="logo.png" alt="Logo" width="64" height="64" />
+    <input type="checkbox" checked disabled>
+    <button type='submit' onclick="save()">Save</button>
+    <p>Some <strong>bold</strong> text &lt; 5 &gt; 3.</p>
+  </main>
+  <script type="module">
+    import { start } from "./app.js"
+    const root = document.getElementById("top")
+    start(root, { debug: true, retries: 3 })
+  </script>
+</body>
+</html>

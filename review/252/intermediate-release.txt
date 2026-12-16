@@ -1,0 +1,38 @@
+Name check: 539 files, 0 violations, 10691.7 ms
+clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)
+d3d11: CreateTexture2D failed (hr 0x80070057)
+d3d11: device lost in frame (hr 0x887a0005, reason 0x887a0005)
+d3d11: device lost in CreateTexture2D (hr 0x887a0005, reason 0x887a0005)
+ui: elements nested deeper than 256 levels are not rendered
+image: no-such-dir/missing.jpg: cannot read the file
+image: test/junk.jpg: malformed
+image: NUL: cannot read the file
+image: test/texture: texture upload failed
+image: test:avatar-error: unknown format
+image: gallery:invalid: unknown format
+image: gallery:invalid: unknown format
+platform: another app kept the clipboard open: putting it back is left for later
+SKIP gpu_bench_shadows_transforms: benchmark requires -v
+  layout bench (release, 10028 elements):
+    cold first layout    28.605 ms  (10028 runs, 10028 caches allocated)
+    full relayout        10.661 ms  (10028 runs, 21646 visits, 7474 text measures)
+    nothing dirty         0.000 ms
+    one title changed     0.053 ms  (6 runs, 172 visits)
+    text in fixed box     0.007 ms  (2 runs, 7 visits)
+    viewport resize       5.875 ms
+    intrinsic width cache: 62.5% hits (8325 hits, 4995 misses) in a full relayout
+    steady state caches allocated: 0 (heap counted by malloc hooks in ASan builds)
+  list bench: one of 10k rows changes    0.0129 ms flat (2 runs, 7 visits),   0.0277 ms in 100 groups (2 runs, 8 visits)
+SKIP icons_browser_report: build/icons/reference.txt not found: run tools/icons.ps1 -Reference
+  toaster allocations: first toast 52
+  toaster allocations: a toast once warm 12
+  progress allocations: the same value 4
+  progress allocations: a new value 13
+  shimmer darkest glyph luminance: middle 115 -> 215, left 115 -> 115
+  shimmer allocations per frame: 0 over 30 frames
+  1000-option hover: 0.0425 ms/frame, max 11 reconciled elements
+  fs_list_links: no symbolic links here (developer mode off?)
+SKIP fs_ops_move_across_keeps_new: no second writable volume
+1307 passed, 0 failed, 3 skipped (194415.9 ms)
+Gallery executable: Unicode selector/path and option ordering passed.
+build\release\spike.exe: 666112 bytes

@@ -1,0 +1,45 @@
+title: garden/seed.h
+note: The garden header plants a Seed and watches it grow: planted(Seed{7}) gives 7. Each function is constexpr, so a static_assert checks it as the program compiles.
+declaration:
+| struct Seed
+note: A Seed holds the number a plant grows from: Seed{7} has the value 7.
+declaration:
+| constexpr int planted(Seed s)
+note: planted gives the value back: planted(Seed{7}) is 7.
+example: seed.cpp
+| #include "garden/seed.h"
+|
+| static_assert(planted(Seed{7}) == 7 && grown(Seed{7}));
+note: The example plants Seed{7} and checks two answers. The catalog lists the other headers.
+declaration:
+| constexpr int sprout(Seed s)
+note: sprout adds 1 to the value: sprout(Seed{1}) is 2.
+example: sprout.cpp
+| #include "garden/seed.h"
+|
+| static_assert(sprout(Seed{1}) > planted(Seed{1}));
+note: The example checks that a sprout is more than the seed it came from.
+declaration:
+| constexpr bool grown(Seed s)
+note: grown is true once the value is above 5: grown(Seed{7}) is true.
+note: grown(Seed{5}) is false, so 6 is the smallest value that has grown.
+link: seed.cpp
+declaration:
+| Node* Bed(Seed s)
+note: Bed draws the bed that a seed grows in: Bed(Seed{7}) shows the seed 7 in it.
+example: seed_bed.cpp
+| #include "garden/seed.h"
+|
+| Node* example() { return Bed(Seed{7}); }
+note: The example draws the bed of Seed{7}.
+declaration:
+| constexpr int hash_of(Seed s)
+note: hash_of(Seed s) gives a number for a seed: hash_of(Seed{3}) is 9.
+declaration:
+| constexpr int hash_of(int n)
+note: hash_of(int n) gives the same number for an int: hash_of(3) is 9 too.
+example: hash.cpp
+| #include "garden/seed.h"
+|
+| static_assert(hash_of(Seed{3}) == hash_of(3));
+note: The example checks that a seed and its value hash alike.

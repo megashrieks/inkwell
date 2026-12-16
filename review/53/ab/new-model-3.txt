@@ -1,0 +1,24 @@
+﻿  100k: 99502 rows, first rows 1.1 ms, all 45.4 ms (4 batches)
+  sort by size                    18.78 ms
+  sort by type                    37.13 ms
+  sort by name                    23.45 ms
+  select all                       0.40 ms
+  select none                      0.07 ms
+  filter "r" (grows)               5.82 ms
+  filter "re" (grows)              1.89 ms
+  filter "rep" (grows)             0.97 ms
+  filter "repo" (grows)            0.44 ms
+  filter "repor" (grows)           0.17 ms
+  3266 rows match
+  filter "repo" (shrinks)          5.12 ms
+  filter "rep" (shrinks)           5.31 ms
+  filter "re" (shrinks)            5.85 ms
+  filter "r" (shrinks)             2.39 ms
+  filter "" (shrinks)              0.98 ms
+  filter "zzqx" (no match)         6.43 ms
+  filter "zzq" (no fuzzy)          2.44 ms
+  filter cleared                   0.42 ms
+  cursor End                       0.07 ms
+  100 cursor moves: 0 heap allocations
+ok     181.43 ms  files_bench_model_100k
+1 passed, 0 failed, 1323 skipped (181.6 ms)

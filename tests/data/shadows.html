@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Reference for tests/test_gpu.cpp (shadow_matches_edge): CSS box shadows and transforms as Edge
+     renders them, at device scale 1. Regenerate with tools/edge_reference.ps1. Every case has a
+     twin in the test, with the same coordinates. -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  div { position: absolute; box-sizing: border-box; }
+</style>
+</head>
+<body>
+  <!-- a white card with a soft shadow -->
+  <div style="left: 30px; top: 30px; width: 120px; height: 70px; border-radius: 12px; background: #ffffff;
+              box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.5)"></div>
+  <!-- a transparent box: its shadow is cut out under it -->
+  <div style="left: 190px; top: 30px; width: 100px; height: 70px; border-radius: 8px;
+              box-shadow: 0 8px 20px 0 rgba(30, 60, 200, 0.6)"></div>
+  <!-- a ring -->
+  <div style="left: 340px; top: 40px; width: 100px; height: 50px; border-radius: 6px; background: #e5e7eb;
+              box-shadow: 0 0 0 3px rgb(59, 130, 246)"></div>
+  <!-- an inset shadow -->
+  <div style="left: 30px; top: 150px; width: 140px; height: 80px; border-radius: 16px; background: #f3f4f6;
+              box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.45)"></div>
+  <!-- spread past a small radius (CSS's cubic radius rule) -->
+  <div style="left: 220px; top: 160px; width: 60px; height: 40px; border-radius: 2px; background: #ffffff;
+              box-shadow: 0 0 6px 10px rgba(220, 38, 38, 0.5)"></div>
+  <!-- mixed corners, a moved and spread shadow -->
+  <div style="left: 340px; top: 150px; width: 100px; height: 80px; border-radius: 0 24px 8px 30px; background: #ffffff;
+              box-shadow: -6px 10px 16px 2px rgba(0, 0, 0, 0.4)"></div>
+  <!-- rotated -->
+  <div style="left: 60px; top: 270px; width: 100px; height: 50px; border-radius: 10px; background: #10b981;
+              transform: rotate(20deg); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5)"></div>
+  <!-- scaled (to whole device px: Skia's rounded-rect blur, a nine-patch, lands on whole pixels) -->
+  <div style="left: 220px; top: 270px; width: 100px; height: 50px; border-radius: 10px; background: #6366f1;
+              transform: scale(0.8); box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5)"></div>
+  <!-- a large blur, pulled in by a negative spread -->
+  <div style="left: 350px; top: 270px; width: 80px; height: 50px; border-radius: 8px; background: #ffffff;
+              box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7)"></div>
+</body>
+</html>

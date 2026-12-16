@@ -1,0 +1,62 @@
+<!-- Intrinsic sizes: min-content, max-content, fit-content and the contributions of each layout mode. -->
+<div data-fixture="intrinsic_keywords" style="width:400px">
+  <div style="width:min-content"><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:60px;height:10px"></div></div>
+  <div style="width:max-content"><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:60px;height:10px"></div></div>
+  <div style="width:fit-content"><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:60px;height:10px"></div></div>
+  <div style="width:fit-content;max-width:70px"><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:60px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_fit_content_wraps" style="width:120px">
+  <div style="width:fit-content"><div style="display:inline-block;width:50px;height:10px"></div><div style="display:inline-block;width:50px;height:10px"></div><div style="display:inline-block;width:50px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_min_width_keyword" style="width:100px">
+  <div style="min-width:max-content;height:10px"><div style="display:inline-block;width:80px;height:10px"></div><div style="display:inline-block;width:80px;height:10px"></div></div>
+  <div style="max-width:min-content"><div style="display:inline-block;width:30px;height:10px"></div><div style="display:inline-block;width:40px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_block_children" style="width:400px">
+  <div style="display:inline-block"><div style="width:50px;height:10px;margin-left:15px"></div><div style="width:30px;height:10px;padding:0 20px"></div></div>
+</div>
+<div data-fixture="intrinsic_percent_child_cyclic" style="width:400px">
+  <div style="display:inline-block"><div style="width:50%;height:10px"><div style="width:80px;height:10px"></div></div><div style="width:60px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_percent_margin_cyclic" style="width:400px">
+  <div style="display:inline-block"><div style="width:60px;height:10px;margin-left:10%"></div></div>
+</div>
+<div data-fixture="intrinsic_content_box_child" style="width:400px">
+  <div style="display:inline-block"><div style="box-sizing:content-box;width:60px;padding:0 10px;border-left:5px solid;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_flex_row" style="width:400px">
+  <div style="display:inline-block"><div style="display:flex;gap:5px"><div style="width:30px;height:10px"></div><div><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:40px;height:10px"></div></div></div></div>
+</div>
+<div data-fixture="intrinsic_flex_row_min" style="width:400px">
+  <div style="display:inline-block;width:min-content"><div style="display:flex;gap:5px"><div style="width:30px;height:10px"></div><div><div style="display:inline-block;width:40px;height:10px"></div><div style="display:inline-block;width:40px;height:10px"></div></div></div></div>
+</div>
+<div data-fixture="intrinsic_flex_wrap_min" style="width:400px">
+  <div style="display:inline-block;width:min-content"><div style="display:flex;flex-wrap:wrap;gap:5px"><div style="width:30px;height:10px"></div><div style="width:50px;height:10px"></div></div></div>
+</div>
+<div data-fixture="intrinsic_flex_column" style="width:400px">
+  <div style="display:inline-block"><div style="display:flex;flex-direction:column"><div style="width:30px;height:10px"></div><div style="width:70px;height:10px"></div></div></div>
+</div>
+<div data-fixture="intrinsic_flex_basis_ignored" style="width:400px">
+  <div style="display:inline-block"><div style="display:flex"><div style="flex-basis:100px;width:30px;height:10px"></div><div style="width:20px;height:10px"></div></div></div>
+</div>
+<div data-fixture="intrinsic_grid" style="width:400px">
+  <div style="display:inline-block"><div style="display:grid;grid-template-columns:auto 50px 1fr;gap:4px"><div style="width:30px;height:10px"></div><div style="height:10px"></div><div style="width:20px;height:10px"></div></div></div>
+</div>
+<div data-fixture="intrinsic_grid_min" style="width:400px">
+  <div style="display:inline-block;width:min-content"><div style="display:grid;grid-template-columns:auto auto"><div><div style="display:inline-block;width:30px;height:10px"></div><div style="display:inline-block;width:40px;height:10px"></div></div><div style="width:20px;height:10px"></div></div></div>
+</div>
+<div data-fixture="intrinsic_abs_shrink" style="position:relative;width:400px;height:100px">
+  <div style="position:absolute;top:0;left:0;display:flex;gap:4px"><div style="width:30px;height:10px"></div><div style="width:40px;height:20px"></div></div>
+</div>
+<div data-fixture="intrinsic_nested_inline_blocks" style="width:400px">
+  <div style="display:inline-block;padding:3px"><div style="display:inline-block;padding:2px"><div style="width:25px;height:10px"></div></div><div style="display:inline-block;width:30px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_max_width_child" style="width:400px">
+  <div style="display:inline-block"><div style="width:200px;max-width:80px;height:10px"></div><div style="min-width:90px;height:10px"></div></div>
+</div>
+<div data-fixture="intrinsic_aspect_ratio_child" style="width:400px">
+  <div style="display:inline-block"><div style="height:30px;aspect-ratio:3"></div></div>
+</div>
+<div data-fixture="intrinsic_inline_span_edges" style="width:400px">
+  <div style="display:inline-block"><span style="padding:0 7px;margin-right:3px"><div style="display:inline-block;width:20px;height:10px"></div></span><div style="display:inline-block;width:25px;height:10px"></div></div>
+</div>

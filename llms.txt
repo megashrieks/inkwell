@@ -1,0 +1,150 @@
+# inkwell
+
+> Native C++ UI library. The guide uses the compiled gallery; the API reference has separate compiled examples.
+
+## Building an app
+
+- [Your first app: a keyed list](docs/guide/keyed-list.md): Build a complete window from a clean checkout and keep state attached to each row.
+- [Recipes and common mistakes](docs/guide/recipes.md): Copy checked components for layout, input, overlays, navigation and more into that app.
+- [Consumer guide](docs/guide/gallery.md): Set up a window, render components, handle events and navigate between pages; each topic links to runnable source.
+- [Build a consumer app](docs/dev/building-apps.md): Compile and run your own C++20 source file in debug or release mode.
+- [Theme guide](docs/theme.md): Choose semantic colors, corner sizes, shadows and fonts for light and dark surfaces.
+- [Gallery](apps/gallery/README.md): Run examples headlessly, select interaction states and capture frames.
+- [Build instructions](CONTRIBUTING.md#build-and-verify-from-the-repository-root): Set up the native toolchain and build on Windows, Linux or macOS.
+
+## API reference
+
+- [Consumer API index](docs/guide/reference.md): Scope, include paths and pages by subsystem.
+- [Combined consumer text](llms-full.txt): Guide and API pages in one generated file.
+
+### Values and storage
+
+- [base/array.h](docs/api/base/array.md): Borrowed slices and growable arrays.
+- [base/base.h](docs/api/base/base.md): File buffers, synchronization, threads and random values.
+- [base/core.h](docs/api/base/core.md): Scalar types, arithmetic helpers, diagnostics and the monotonic clock.
+- [base/date.h](docs/api/base/date.md): Calendar arithmetic, ranges and locale-aware formatting.
+- [base/fn.h](docs/api/base/fn.md): Inline callbacks and capture storage.
+- [base/hash.h](docs/api/base/hash.md): Hashing and key/value maps.
+- [base/math.h](docs/api/base/math.md): Coordinates, rectangles and colors.
+- [base/memory.h](docs/api/base/memory.md): Heap and arena lifetimes.
+- [base/profile.h](docs/api/base/profile.md): Profiling zones and counters.
+- [base/str.h](docs/api/base/str.md): Borrowed UTF-8 views and owned strings.
+
+### Serialization
+
+- [format/json.h](docs/api/format/json.md): Parse, inspect and write JSON.
+- [format/markdown.h](docs/api/format/markdown.md): Walk a parsed Markdown document or render a size-limited preview.
+
+### App-facing platform services
+
+- [platform/platform.h](docs/api/platform/platform.md): Application loop, window options, user input and file dialogs.
+
+### Text and fonts
+
+- [text/bidi.h](docs/api/text/bidi.md): Resolve embedding levels and visual order for mixed-direction text.
+- [text/boundaries.h](docs/api/text/boundaries.md): Move across words and grapheme clusters.
+- [text/color_run.h](docs/api/text/color_run.md): Color spans at UTF-8 byte offsets.
+- [text/direction.h](docs/api/text/direction.md): Choose a paragraph base direction or infer it from its text.
+- [text/font.h](docs/api/text/font.md): Font loading, glyph lookup and metrics.
+- [text/fonts.h](docs/api/text/fonts.md): System font selection and fallback.
+- [text/linebreak.h](docs/api/text/linebreak.md): Line-breaking opportunities.
+- [text/shape.h](docs/api/text/shape.md): Shape characters into positioned glyphs.
+- [text/syntax.h](docs/api/text/syntax.md): Highlight source and terminal text.
+- [text/text_block.h](docs/api/text/text_block.md): Edit and measure paragraphs.
+- [text/text_layout.h](docs/api/text/text_layout.md): Measure, hit-test and draw text.
+- [text/unicode.h](docs/api/text/unicode.md): Unicode classes and case mapping.
+
+### UI construction and interaction
+
+- [ui/a11y.h](docs/api/ui/a11y.md): Inspect roles, accessible names and the accessibility tree.
+- [ui/anim.h](docs/api/ui/anim.md): Observe motion and keep closing content mounted.
+- [ui/app_window.h](docs/api/ui/app_window.md): Open, show and close an application window.
+- [ui/cascade.h](docs/api/ui/cascade.md): Style preferences, resolve options and statistics.
+- [ui/class_literals.h](docs/api/ui/class_literals.md): Combine complete utility-class literals at compile time.
+- [ui/classes.h](docs/api/ui/classes.md): Utility-class diagnostics and value parsing.
+- [ui/dom.h](docs/api/ui/dom.md): Inspect elements and handle dispatched events.
+- [ui/events.h](docs/api/ui/events.md): Focus, scrolling, pointer capture and dispatch.
+- [ui/footprint.h](docs/api/ui/footprint.md): Inspect memory held by a UI.
+- [ui/gesture.h](docs/api/ui/gesture.md): Drag thresholds, snapping and momentum.
+- [ui/icons.h](docs/api/ui/icons.md): Look up named icons and caption glyph IDs.
+- [ui/images.h](docs/api/ui/images.md): Register images and observe load status.
+- [ui/layout.h](docs/api/ui/layout.md): Layout statistics and scroll containers.
+- [ui/overlay.h](docs/api/ui/overlay.md): Portals, dismissal, focus scopes and anchor placement.
+- [ui/paint.h](docs/api/ui/paint.md): Hit testing, local coordinates, scrolling geometry, scrollbar markers and custom scrollbar paint.
+- [ui/router.h](docs/api/ui/router.md): Declare routes, navigate, load data and block transitions.
+- [ui/runtime.h](docs/api/ui/runtime.md): Mount a UI, drive frames and apply themes.
+- [ui/style.h](docs/api/ui/style.md): Computed layout, text and paint values.
+- [ui/testing.h](docs/api/ui/testing.md): Query and interact with a private headless screen.
+- [ui/text_edit.h](docs/api/ui/text_edit.md): Selections, editing and undo.
+- [ui/text_input.h](docs/api/ui/text_input.md): Text field state, selection and caret controls, and input methods for custom editable elements.
+- [ui/theme.h](docs/api/ui/theme.md): Palette, theme tokens, named themes and dimensions.
+- [ui/tree.h](docs/api/ui/tree.md): Build nodes, handle events and keep component state.
+- [ui/virtual_list.h](docs/api/ui/virtual_list.md): Windowed rows, selection and virtual tables.
+- [ui/window.h](docs/api/ui/window.md): Observe window state and request window actions.
+
+### Components
+
+- [ui/components/accordion.h](docs/api/ui/components/accordion.md): Accordion items, triggers and collapsible panels.
+- [ui/components/alert.h](docs/api/ui/components/alert.md): Alert components and options.
+- [ui/components/aspect_ratio.h](docs/api/ui/components/aspect_ratio.md): Aspect ratio components and options.
+- [ui/components/attachment.h](docs/api/ui/components/attachment.md): Attachment components and options.
+- [ui/components/avatar.h](docs/api/ui/components/avatar.md): Avatar images, fallbacks and groups.
+- [ui/components/badge.h](docs/api/ui/components/badge.md): Badge components and options.
+- [ui/components/breadcrumb.h](docs/api/ui/components/breadcrumb.md): Compose a navigation trail or render one from matched routes.
+- [ui/components/bubble.h](docs/api/ui/components/bubble.md): Bubble components and options.
+- [ui/components/button.h](docs/api/ui/components/button.md): Button sizes, variants and class selection.
+- [ui/components/button_group.h](docs/api/ui/components/button_group.md): Button group components and options.
+- [ui/components/calendar.h](docs/api/ui/components/calendar.md): Date matching, controlled selections and calendar views.
+- [ui/components/callout.h](docs/api/ui/components/callout.md): Dashed-border callout blocks with variant start accents and icons.
+- [ui/components/card.h](docs/api/ui/components/card.md): Card components and options.
+- [ui/components/carousel.h](docs/api/ui/components/carousel.md): Carousel components and options.
+- [ui/components/charts.h](docs/api/ui/components/charts.md): Plot numeric series on Cartesian or polar axes with optional tooltips and legends.
+- [ui/components/code_block.h](docs/api/ui/components/code_block.md): Display code files with syntax highlighting.
+- [ui/components/command.h](docs/api/ui/components/command.md): Search and choose actions from a palette, inline or in a dialog.
+- [ui/components/components.h](docs/api/ui/components/components.md): Include the public component collection.
+- [ui/components/data_table.h](docs/api/ui/components/data_table.md): Sort, filter and select virtual rows using stable item keys.
+- [ui/components/date_picker.h](docs/api/ui/components/date_picker.md): Pick a calendar date, range or preset, or enter a date in a text field.
+- [ui/components/dialog.h](docs/api/ui/components/dialog.md): Dialog, alert dialog and sheet composition.
+- [ui/components/direction.h](docs/api/ui/components/direction.md): Reading direction shared with a subtree's components and their anchored content.
+- [ui/components/empty.h](docs/api/ui/components/empty.md): Empty components and options.
+- [ui/components/feedback.h](docs/api/ui/components/feedback.md): Loading spinners and skeletons.
+- [ui/components/field.h](docs/api/ui/components/field.md): Form field groups, labels, descriptions and errors.
+- [ui/components/form.h](docs/api/ui/components/form.md): Controlled and uncontrolled checkboxes and switches.
+- [ui/components/hover_card.h](docs/api/ui/components/hover_card.md): Hover card components and options.
+- [ui/components/input.h](docs/api/ui/components/input.md): Input components and options.
+- [ui/components/input_group.h](docs/api/ui/components/input_group.md): Input group components and options.
+- [ui/components/item.h](docs/api/ui/components/item.md): Item components and options.
+- [ui/components/kbd.h](docs/api/ui/components/kbd.md): Kbd components and options.
+- [ui/components/label.h](docs/api/ui/components/label.md): Associate text with an input.
+- [ui/components/layout.h](docs/api/ui/components/layout.md): Separators and scroll areas.
+- [ui/components/marker.h](docs/api/ui/components/marker.md): Marker components and options.
+- [ui/components/menu.h](docs/api/ui/components/menu.md): Dropdown and context menus, items and submenus.
+- [ui/components/menubar.h](docs/api/ui/components/menubar.md): Compose keyboard-operated application menus from triggers, items and submenus.
+- [ui/components/message.h](docs/api/ui/components/message.md): Message components and options.
+- [ui/components/message_scroller.h](docs/api/ui/components/message_scroller.md): Message scroller components and options.
+- [ui/components/multi_select.h](docs/api/ui/components/multi_select.md): Pill-based multi-select combobox with inline search, removal, and optional custom tags.
+- [ui/components/native_select.h](docs/api/ui/components/native_select.md): Native select components and options.
+- [ui/components/navigation_menu.h](docs/api/ui/components/navigation_menu.md): Group navigation links under triggers with a shared or per-item viewport.
+- [ui/components/otp_input.h](docs/api/ui/components/otp_input.md): Otp input components and options.
+- [ui/components/pagination.h](docs/api/ui/components/pagination.md): Link to pages directly or render a controlled paginator.
+- [ui/components/popover.h](docs/api/ui/components/popover.md): Popover components and options.
+- [ui/components/progress.h](docs/api/ui/components/progress.md): Progress components and options.
+- [ui/components/questionnaire.h](docs/api/ui/components/questionnaire.md): Questionnaire components and options.
+- [ui/components/radio_group.h](docs/api/ui/components/radio_group.md): Radio group components and options.
+- [ui/components/range_slider.h](docs/api/ui/components/range_slider.md): Range slider components and options.
+- [ui/components/resizable.h](docs/api/ui/components/resizable.md): Resizable panel groups with draggable dividers.
+- [ui/components/roving_focus.h](docs/api/ui/components/roving_focus.md): Orientation shared by separators, button groups and keyboard-navigable groups.
+- [ui/components/select.h](docs/api/ui/components/select.md): Select an option from a keyboard-navigable popup and submit its value by name.
+- [ui/components/shimmer.h](docs/api/ui/components/shimmer.md): Shimmer components and options.
+- [ui/components/sidebar.h](docs/api/ui/components/sidebar.md): Sidebar components and options.
+- [ui/components/slider.h](docs/api/ui/components/slider.md): Slider components and options.
+- [ui/components/table.h](docs/api/ui/components/table.md): Build a captioned native table with header, body and footer groups.
+- [ui/components/tabs.h](docs/api/ui/components/tabs.md): Tabs components and options.
+- [ui/components/textarea.h](docs/api/ui/components/textarea.md): Textarea components and options.
+- [ui/components/theme_picker.h](docs/api/ui/components/theme_picker.md): Preview and choose a color theme and its light or dark mode.
+- [ui/components/titlebar.h](docs/api/ui/components/titlebar.md): Titlebar components and options.
+- [ui/components/toaster.h](docs/api/ui/components/toaster.md): Show, update and dismiss notifications.
+- [ui/components/toggle.h](docs/api/ui/components/toggle.md): Toggle components and options.
+- [ui/components/toggle_group.h](docs/api/ui/components/toggle_group.md): Toggle group components and options.
+- [ui/components/tooltip.h](docs/api/ui/components/tooltip.md): Tooltip components and options.
+- [ui/components/trace.h](docs/api/ui/components/trace.md): Trace components and options.

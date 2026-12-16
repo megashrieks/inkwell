@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE catalog SYSTEM "catalog.dtd">
+<!-- A small catalog -->
+<catalog xmlns="urn:example:catalog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <map id="r17" visible="true">
+    <station>Ink Creek</station>
+    <title lang='en'>Surveyor&apos;s notebook</title>
+    <distance units="km">7.25</distance>
+    <description><![CDATA[North of <ridge> & downstream.]]></description>
+  </map>
+  <xsi:note priority="2"/>
+  <?render mode="fast"?>
+</catalog>

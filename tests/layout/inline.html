@@ -1,0 +1,93 @@
+<!-- Inline formatting context: inline-level boxes in lines, wrapping, baselines, text-align, spans. -->
+<div data-fixture="inline_blocks_row" style="width:300px">
+  <div style="display:inline-block;width:50px;height:20px"></div>
+  <div style="display:inline-block;width:70px;height:20px"></div>
+  <div style="display:inline-block;width:30px;height:20px"></div>
+</div>
+<div data-fixture="inline_blocks_wrap" style="width:150px">
+  <div style="display:inline-block;width:60px;height:20px"></div>
+  <div style="display:inline-block;width:60px;height:10px"></div>
+  <div style="display:inline-block;width:60px;height:30px"></div>
+  <div style="display:inline-block;width:160px;height:10px"></div>
+  <div style="display:inline-block;width:20px;height:10px"></div>
+</div>
+<div data-fixture="inline_baseline_bottoms" style="width:300px">
+  <div style="display:inline-block;width:20px;height:40px"></div>
+  <div style="display:inline-block;width:20px;height:10px"></div>
+  <div style="display:inline-block;width:20px;height:25px;margin-bottom:5px"></div>
+  <div style="display:inline-block;width:20px;height:25px;margin-top:20px"></div>
+</div>
+<div data-fixture="inline_margins_horizontal" style="width:300px">
+  <div style="display:inline-block;width:20px;height:10px;margin:0 10px"></div>
+  <div style="display:inline-block;width:20px;height:10px;margin-left:5px"></div>
+</div>
+<div data-fixture="inline_text_align" style="width:300px">
+  <div style="text-align:center"><div style="display:inline-block;width:100px;height:10px"></div><div style="display:inline-block;width:50px;height:10px"></div></div>
+  <div style="text-align:right"><div style="display:inline-block;width:100px;height:10px"></div></div>
+  <div style="text-align:end"><div style="display:inline-block;width:10px;height:10px"></div></div>
+  <div style="text-align:center;width:100px"><div style="display:inline-block;width:150px;height:10px"></div></div>
+</div>
+<div data-fixture="inline_block_last_baseline" style="width:300px">
+  <div style="display:inline-block;width:30px;height:30px"></div>
+  <div style="display:inline-block;width:40px"><div style="display:inline-block;width:10px;height:10px"></div><div style="height:10px"></div><div style="display:inline-block;width:10px;height:15px"></div><div style="height:7px"></div></div>
+</div>
+<div data-fixture="inline_block_no_lines" style="width:300px">
+  <div style="display:inline-block;width:30px;height:30px"></div>
+  <div style="display:inline-block;width:40px"><div style="height:10px"></div></div>
+</div>
+<div data-fixture="inline_block_overflow_hidden" style="width:300px">
+  <div style="display:inline-block;width:30px;height:30px"></div>
+  <div style="display:inline-block;width:40px;overflow:hidden;margin-bottom:4px"><div style="display:inline-block;width:10px;height:10px"></div><div style="height:12px"></div></div>
+</div>
+<div data-fixture="inline_flex_baseline" style="width:300px">
+  <div style="display:inline-block;width:30px;height:30px"></div>
+  <div style="display:inline-flex;align-items:flex-end;height:50px"><div style="display:inline-block;width:10px;height:10px"></div></div>
+  <div style="display:inline-flex;height:20px;width:20px"></div>
+</div>
+<div data-fixture="inline_grid_baseline" style="width:300px">
+  <div style="display:inline-block;width:30px;height:30px"></div>
+  <div style="display:inline-grid;grid-template-columns:20px 20px;height:40px"><div style="display:inline-block;height:12px;width:5px"></div><div style="height:5px"></div></div>
+</div>
+<div data-fixture="inline_span_edges" style="width:300px">
+  <div style="display:inline-block;width:20px;height:20px"></div>
+  <span style="padding:0 6px;margin-left:4px;border-left:2px solid"><div style="display:inline-block;width:20px;height:10px"></div><div style="display:inline-block;width:10px;height:15px"></div></span>
+  <div style="display:inline-block;width:20px;height:5px"></div>
+</div>
+<div data-fixture="inline_span_wraps" style="width:100px">
+  <span style="padding:2px 0 2px 10px"><div style="display:inline-block;width:50px;height:10px"></div><div style="display:inline-block;width:50px;height:10px"></div></span>
+</div>
+<div data-fixture="inline_mixed_blocks" style="width:300px">
+  <div style="display:inline-block;width:20px;height:20px"></div>
+  <div style="height:15px;margin-top:10px"></div>
+  <div style="display:inline-block;width:20px;height:5px"></div>
+  <div style="display:inline-block;width:20px;height:8px"></div>
+</div>
+<div data-fixture="inline_nowrap" style="width:100px;white-space:nowrap">
+  <div style="display:inline-block;width:60px;height:10px"></div>
+  <div style="display:inline-block;width:60px;height:10px"></div>
+</div>
+<div data-fixture="inline_block_shrink_to_fit" style="width:300px">
+  <div style="display:inline-block"><div style="width:80px;height:10px"></div><div style="width:120px;height:10px"></div></div>
+  <div style="display:inline-block;padding:5px"><div style="display:inline-block;width:80px;height:10px"></div><div style="display:inline-block;width:80px;height:10px"></div></div>
+</div>
+<div data-fixture="inline_block_wraps_inside" style="width:200px">
+  <div style="display:inline-block"><div style="display:inline-block;width:90px;height:10px"></div><div style="display:inline-block;width:90px;height:10px"></div><div style="display:inline-block;width:90px;height:10px"></div></div>
+</div>
+<div data-fixture="inline_block_percent" style="width:200px">
+  <div style="display:inline-block;width:50%;height:10px"></div>
+  <div style="display:inline-block;width:25%;height:10px;padding-left:10%"></div>
+</div>
+<div data-fixture="inline_abspos_static" style="width:300px;position:relative">
+  <div style="display:inline-block;width:40px;height:20px"></div>
+  <div style="position:absolute;width:10px;height:10px"></div>
+  <div style="display:inline-block;width:40px;height:10px"></div>
+</div>
+<div data-fixture="inline_empty_span_no_line" style="width:300px">
+  <div style="height:10px"></div>
+  <span></span>
+  <div style="height:10px"></div>
+</div>
+<div data-fixture="inline_block_relative" style="width:300px">
+  <div style="display:inline-block;width:40px;height:20px;position:relative;top:5px;left:5px"></div>
+  <div style="display:inline-block;width:40px;height:10px"></div>
+</div>

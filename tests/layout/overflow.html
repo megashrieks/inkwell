@@ -1,0 +1,80 @@
+<!-- Overflow: scroll containers (scroll size, clamped offsets, end padding), clipping, sticky. -->
+<div data-fixture="scroll_basic" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_end_padding" data-scroll="0,0" style="overflow:auto;width:200px;height:100px;padding:10px 15px;border:2px solid">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_clamped" data-scroll="1000,1000" style="overflow:scroll;width:200px;height:100px;padding:10px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_partial" data-scroll="40,60" style="overflow:auto;width:200px;height:100px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_hidden" data-scroll="1000,30" style="overflow:hidden;width:200px;height:100px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_fits" data-scroll="10,10" style="overflow:auto;width:200px;height:100px">
+  <div style="width:100px;height:50px"></div>
+</div>
+<div data-fixture="scroll_y_only" data-scroll="50,500" style="overflow-x:hidden;overflow-y:auto;width:200px;height:100px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="scroll_flex_row" data-scroll="0,0" style="display:flex;overflow:auto;width:200px;height:100px;padding:10px;gap:10px">
+  <div style="width:150px;height:20px;flex-shrink:0"></div>
+  <div style="width:150px;height:20px;flex-shrink:0"></div>
+</div>
+<div data-fixture="scroll_flex_column" data-scroll="0,0" style="display:flex;flex-direction:column;overflow:auto;width:200px;height:100px;padding:10px">
+  <div style="height:80px;flex-shrink:0"></div>
+  <div style="height:80px;flex-shrink:0"></div>
+</div>
+<div data-fixture="scroll_grid" data-scroll="0,0" style="display:grid;grid-template-columns:150px 150px;overflow:auto;width:200px;height:100px;padding:5px">
+  <div style="height:120px"></div><div style="height:20px"></div>
+</div>
+<div data-fixture="scroll_nested_visible_overflow" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="width:100px;height:50px"><div style="width:350px;height:200px;margin-left:20px"></div></div>
+</div>
+<div data-fixture="scroll_nested_clipped" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="width:100px;height:50px;overflow:hidden"><div style="width:350px;height:200px"></div></div>
+</div>
+<div data-fixture="scroll_relative_child" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="position:relative;left:150px;top:80px;width:100px;height:50px"></div>
+</div>
+<div data-fixture="scroll_abspos_child" data-scroll="0,0" style="position:relative;overflow:auto;width:200px;height:100px">
+  <div style="position:absolute;left:180px;top:150px;width:100px;height:50px"></div>
+</div>
+<div data-fixture="scroll_last_margin" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="height:90px;margin-bottom:40px"></div>
+</div>
+<div data-fixture="scroll_flex_item_min_h0" style="display:flex;flex-direction:column;width:200px;height:200px">
+  <div style="height:40px"></div>
+  <div data-scroll="0,0" style="flex:1;min-height:0;overflow:auto"><div style="height:400px"></div></div>
+  <div style="height:30px"></div>
+</div>
+<div data-fixture="overflow_clip" style="overflow:clip;width:200px;height:100px">
+  <div style="width:300px;height:250px"></div>
+</div>
+<div data-fixture="sticky_top" data-scroll="0,120" style="overflow:auto;width:200px;height:100px">
+  <div style="height:50px"></div>
+  <div style="position:sticky;top:0;height:20px"></div>
+  <div style="height:400px"></div>
+</div>
+<div data-fixture="sticky_top_offset" data-scroll="0,120" style="overflow:auto;width:200px;height:100px">
+  <div style="height:50px"></div>
+  <div style="position:sticky;top:10px;height:20px"></div>
+  <div style="height:400px"></div>
+</div>
+<div data-fixture="sticky_limited_by_parent" data-scroll="0,150" style="overflow:auto;width:200px;height:100px">
+  <div style="height:200px"><div style="height:20px"></div><div style="position:sticky;top:0;height:30px"></div></div>
+  <div style="height:400px"></div>
+</div>
+<div data-fixture="sticky_not_scrolled" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="height:50px"></div>
+  <div style="position:sticky;top:0;height:20px"></div>
+  <div style="height:400px"></div>
+</div>
+<div data-fixture="sticky_bottom" data-scroll="0,0" style="overflow:auto;width:200px;height:100px">
+  <div style="height:150px"></div>
+  <div style="position:sticky;bottom:0;height:20px"></div>
+  <div style="height:100px"></div>
+</div>

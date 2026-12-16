@@ -1,0 +1,12 @@
+{
+  "A": {
+    "commit": "2e1a6f8fdbea362045543db0f0dc491e75ec0e73",
+    "gallery_sha256": "cb6d08d53b9d35e34cca6a8fe5eea3fb7f2d0cb278719ae2702a107bce0fe8aa"
+  },
+  "B": {
+    "commit": "c5e40514607aa497b41d51c13c9e088e78ec2a81",
+    "gallery_sha256": "63a901df0619ee450fded119d67f91083eae2ca7ec04aa27a71fa61040c7824b"
+  },
+  "position": "-2100,-1980",
+  "launcher_sha256": "624477713f8ab549cce5bf8590414ef0dc1d06ea336a5675cef3dd571adb7629"
+}

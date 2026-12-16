@@ -1,0 +1,494 @@
+// Text boundaries: pluggable grapheme and word segmentation with a built-in UAX #29 subset.
+#include "model/text.h"
+
+namespace iw::model {
+
+namespace {
+
+struct Range {
+  u32 lo, hi;
+};
+
+bool in_ranges(const Range* r, usize n, u32 cp) {
+  usize lo = 0, hi = n;
+  while (lo < hi) {
+    usize mid = (lo + hi) / 2;
+    if (cp < r[mid].lo) hi = mid;
+    else if (cp > r[mid].hi) lo = mid + 1;
+    else return true;
+  }
+  return false;
+}
+
+// Grapheme_Cluster_Break values of the common ranges (Unicode 15).
+const Range kControl[] = {
+    {0x0000, 0x0009}, {0x000B, 0x000C}, {0x000E, 0x001F}, {0x007F, 0x009F}, {0x00AD, 0x00AD}, {0x061C, 0x061C},
+    {0x180E, 0x180E}, {0x200B, 0x200B}, {0x200E, 0x200F}, {0x2028, 0x202E}, {0x2060, 0x206F}, {0xFEFF, 0xFEFF},
+    {0xFFF0, 0xFFFB}, {0x13430, 0x1343F}, {0x1BCA0, 0x1BCA3}, {0x1D173, 0x1D17A}, {0xE0000, 0xE001F}, {0xE0080, 0xE00FF},
+    {0xE01F0, 0xE0FFF},
+};
+
+const Range kExtend[] = {
+    {0x0300, 0x036F}, {0x0483, 0x0489}, {0x0591, 0x05BD}, {0x05BF, 0x05BF}, {0x05C1, 0x05C2}, {0x05C4, 0x05C5},
+    {0x05C7, 0x05C7}, {0x0610, 0x061A}, {0x064B, 0x065F}, {0x0670, 0x0670}, {0x06D6, 0x06DC}, {0x06DF, 0x06E4},
+    {0x06E7, 0x06E8}, {0x06EA, 0x06ED}, {0x0711, 0x0711}, {0x0730, 0x074A}, {0x07A6, 0x07B0}, {0x07EB, 0x07F3},
+    {0x07FD, 0x07FD}, {0x0816, 0x0819}, {0x081B, 0x0823}, {0x0825, 0x0827}, {0x0829, 0x082D}, {0x0859, 0x085B},
+    {0x0898, 0x089F}, {0x08CA, 0x08E1}, {0x08E3, 0x0902}, {0x093A, 0x093A}, {0x093C, 0x093C}, {0x0941, 0x0948},
+    {0x094D, 0x094D}, {0x0951, 0x0957}, {0x0962, 0x0963}, {0x0981, 0x0981}, {0x09BC, 0x09BC}, {0x09BE, 0x09BE},
+    {0x09C1, 0x09C4}, {0x09CD, 0x09CD}, {0x09D7, 0x09D7}, {0x09E2, 0x09E3}, {0x09FE, 0x09FE}, {0x0A01, 0x0A02},
+    {0x0A3C, 0x0A3C}, {0x0A41, 0x0A42}, {0x0A47, 0x0A48}, {0x0A4B, 0x0A4D}, {0x0A51, 0x0A51}, {0x0A70, 0x0A71},
+    {0x0A75, 0x0A75}, {0x0A81, 0x0A82}, {0x0ABC, 0x0ABC}, {0x0AC1, 0x0AC5}, {0x0AC7, 0x0AC8}, {0x0ACD, 0x0ACD},
+    {0x0AE2, 0x0AE3}, {0x0AFA, 0x0AFF}, {0x0B01, 0x0B01}, {0x0B3C, 0x0B3C}, {0x0B3E, 0x0B3F}, {0x0B41, 0x0B44},
+    {0x0B4D, 0x0B4D}, {0x0B55, 0x0B57}, {0x0B62, 0x0B63}, {0x0B82, 0x0B82}, {0x0BBE, 0x0BBE}, {0x0BC0, 0x0BC0},
+    {0x0BCD, 0x0BCD}, {0x0BD7, 0x0BD7}, {0x0C00, 0x0C00}, {0x0C04, 0x0C04}, {0x0C3C, 0x0C3C}, {0x0C3E, 0x0C40},
+    {0x0C46, 0x0C48}, {0x0C4A, 0x0C4D}, {0x0C55, 0x0C56}, {0x0C62, 0x0C63}, {0x0C81, 0x0C81}, {0x0CBC, 0x0CBC},
+    {0x0CBF, 0x0CBF}, {0x0CC2, 0x0CC2}, {0x0CC6, 0x0CC6}, {0x0CCC, 0x0CCD}, {0x0CD5, 0x0CD6}, {0x0CE2, 0x0CE3},
+    {0x0D00, 0x0D01}, {0x0D3B, 0x0D3C}, {0x0D3E, 0x0D3E}, {0x0D41, 0x0D44}, {0x0D4D, 0x0D4D}, {0x0D57, 0x0D57},
+    {0x0D62, 0x0D63}, {0x0D81, 0x0D81}, {0x0DCA, 0x0DCA}, {0x0DCF, 0x0DCF}, {0x0DD2, 0x0DD4}, {0x0DD6, 0x0DD6},
+    {0x0DDF, 0x0DDF}, {0x0E31, 0x0E31}, {0x0E34, 0x0E3A}, {0x0E47, 0x0E4E}, {0x0EB1, 0x0EB1}, {0x0EB4, 0x0EBC},
+    {0x0EC8, 0x0ECE}, {0x0F18, 0x0F19}, {0x0F35, 0x0F35}, {0x0F37, 0x0F37}, {0x0F39, 0x0F39}, {0x0F71, 0x0F7E},
+    {0x0F80, 0x0F84}, {0x0F86, 0x0F87}, {0x0F8D, 0x0F97}, {0x0F99, 0x0FBC}, {0x0FC6, 0x0FC6}, {0x102D, 0x1030},
+    {0x1032, 0x1037}, {0x1039, 0x103A}, {0x103D, 0x103E}, {0x1058, 0x1059}, {0x105E, 0x1060}, {0x1071, 0x1074},
+    {0x1082, 0x1082}, {0x1085, 0x1086}, {0x108D, 0x108D}, {0x109D, 0x109D}, {0x135D, 0x135F}, {0x1712, 0x1714},
+    {0x1732, 0x1733}, {0x1752, 0x1753}, {0x1772, 0x1773}, {0x17B4, 0x17B5}, {0x17B7, 0x17BD}, {0x17C6, 0x17C6},
+    {0x17C9, 0x17D3}, {0x17DD, 0x17DD}, {0x180B, 0x180D}, {0x180F, 0x180F}, {0x1885, 0x1886}, {0x18A9, 0x18A9},
+    {0x1920, 0x1922}, {0x1927, 0x1928}, {0x1932, 0x1932}, {0x1939, 0x193B}, {0x1A17, 0x1A18}, {0x1A1B, 0x1A1B},
+    {0x1A56, 0x1A56}, {0x1A58, 0x1A5E}, {0x1A60, 0x1A60}, {0x1A62, 0x1A62}, {0x1A65, 0x1A6C}, {0x1A73, 0x1A7C},
+    {0x1A7F, 0x1A7F}, {0x1AB0, 0x1ACE}, {0x1B00, 0x1B03}, {0x1B34, 0x1B3A}, {0x1B3C, 0x1B3C}, {0x1B42, 0x1B42},
+    {0x1B6B, 0x1B73}, {0x1B80, 0x1B81}, {0x1BA2, 0x1BA5}, {0x1BA8, 0x1BA9}, {0x1BAB, 0x1BAD}, {0x1BE6, 0x1BE6},
+    {0x1BE8, 0x1BE9}, {0x1BED, 0x1BED}, {0x1BEF, 0x1BF1}, {0x1C2C, 0x1C33}, {0x1C36, 0x1C37}, {0x1CD0, 0x1CD2},
+    {0x1CD4, 0x1CE0}, {0x1CE2, 0x1CE8}, {0x1CED, 0x1CED}, {0x1CF4, 0x1CF4}, {0x1CF8, 0x1CF9}, {0x1DC0, 0x1DFF},
+    {0x200C, 0x200C}, {0x20D0, 0x20F0}, {0x2CEF, 0x2CF1}, {0x2D7F, 0x2D7F}, {0x2DE0, 0x2DFF}, {0x302A, 0x302F},
+    {0x3099, 0x309A}, {0xA66F, 0xA672}, {0xA674, 0xA67D}, {0xA69E, 0xA69F}, {0xA6F0, 0xA6F1}, {0xA802, 0xA802},
+    {0xA806, 0xA806}, {0xA80B, 0xA80B}, {0xA825, 0xA826}, {0xA82C, 0xA82C}, {0xA8C4, 0xA8C5}, {0xA8E0, 0xA8F1},
+    {0xA8FF, 0xA8FF}, {0xA926, 0xA92D}, {0xA947, 0xA951}, {0xA980, 0xA982}, {0xA9B3, 0xA9B3}, {0xA9B6, 0xA9B9},
+    {0xA9BC, 0xA9BD}, {0xA9E5, 0xA9E5}, {0xAA29, 0xAA2E}, {0xAA31, 0xAA32}, {0xAA35, 0xAA36}, {0xAA43, 0xAA43},
+    {0xAA4C, 0xAA4C}, {0xAA7C, 0xAA7C}, {0xAAB0, 0xAAB0}, {0xAAB2, 0xAAB4}, {0xAAB7, 0xAAB8}, {0xAABE, 0xAABF},
+    {0xAAC1, 0xAAC1}, {0xAAEC, 0xAAED}, {0xAAF6, 0xAAF6}, {0xABE5, 0xABE5}, {0xABE8, 0xABE8}, {0xABED, 0xABED},
+    {0xFB1E, 0xFB1E}, {0xFE00, 0xFE0F}, {0xFE20, 0xFE2F}, {0xFF9E, 0xFF9F}, {0x101FD, 0x101FD}, {0x102E0, 0x102E0},
+    {0x10376, 0x1037A}, {0x10A01, 0x10A03}, {0x10A05, 0x10A06}, {0x10A0C, 0x10A0F}, {0x10A38, 0x10A3A}, {0x10A3F, 0x10A3F},
+    {0x10AE5, 0x10AE6}, {0x10D24, 0x10D27}, {0x11001, 0x11001}, {0x11038, 0x11046}, {0x1107F, 0x11081}, {0x110B3, 0x110B6},
+    {0x110B9, 0x110BA}, {0x11100, 0x11102}, {0x11127, 0x1112B}, {0x1112D, 0x11134}, {0x1D165, 0x1D165}, {0x1D167, 0x1D169},
+    {0x1D16E, 0x1D172}, {0x1D17B, 0x1D182}, {0x1D185, 0x1D18B}, {0x1D1AA, 0x1D1AD}, {0x1E8D0, 0x1E8D6}, {0x1E944, 0x1E94A},
+    {0x1F3FB, 0x1F3FF}, {0xE0020, 0xE007F}, {0xE0100, 0xE01EF},
+};
+
+const Range kSpacingMark[] = {
+    {0x0903, 0x0903}, {0x093B, 0x093B}, {0x093E, 0x0940}, {0x0949, 0x094C}, {0x094E, 0x094F}, {0x0982, 0x0983},
+    {0x09BF, 0x09C0}, {0x09C7, 0x09C8}, {0x09CB, 0x09CC}, {0x0A03, 0x0A03}, {0x0A3E, 0x0A40}, {0x0A83, 0x0A83},
+    {0x0ABE, 0x0AC0}, {0x0AC9, 0x0AC9}, {0x0ACB, 0x0ACC}, {0x0B02, 0x0B03}, {0x0B40, 0x0B40}, {0x0B47, 0x0B48},
+    {0x0B4B, 0x0B4C}, {0x0BBF, 0x0BBF}, {0x0BC1, 0x0BC2}, {0x0BC6, 0x0BC8}, {0x0BCA, 0x0BCC}, {0x0C01, 0x0C03},
+    {0x0C41, 0x0C44}, {0x0C82, 0x0C83}, {0x0CBE, 0x0CBE}, {0x0CC0, 0x0CC1}, {0x0CC3, 0x0CC4}, {0x0CC7, 0x0CC8},
+    {0x0CCA, 0x0CCB}, {0x0D02, 0x0D03}, {0x0D3F, 0x0D40}, {0x0D46, 0x0D48}, {0x0D4A, 0x0D4C}, {0x0D82, 0x0D83},
+    {0x0DD0, 0x0DD1}, {0x0DD8, 0x0DDE}, {0x0DF2, 0x0DF3}, {0x0E33, 0x0E33}, {0x0EB3, 0x0EB3}, {0x0F3E, 0x0F3F},
+    {0x0F7F, 0x0F7F}, {0x1031, 0x1031}, {0x103B, 0x103C}, {0x1056, 0x1057}, {0x1084, 0x1084}, {0x17B6, 0x17B6},
+    {0x17BE, 0x17C5}, {0x17C7, 0x17C8}, {0x1923, 0x1926}, {0x1929, 0x192B}, {0x1930, 0x1931}, {0x1933, 0x1938},
+    {0x1A19, 0x1A1A}, {0x1A55, 0x1A55}, {0x1A57, 0x1A57}, {0x1A6D, 0x1A72}, {0x1B04, 0x1B04}, {0x1B3B, 0x1B3B},
+    {0x1B3D, 0x1B41}, {0x1B43, 0x1B44}, {0x1B82, 0x1B82}, {0x1BA1, 0x1BA1}, {0x1BA6, 0x1BA7}, {0x1BAA, 0x1BAA},
+    {0x1BE7, 0x1BE7}, {0x1BEA, 0x1BEC}, {0x1BEE, 0x1BEE}, {0x1BF2, 0x1BF3}, {0x1C24, 0x1C2B}, {0x1C34, 0x1C35},
+    {0x1CE1, 0x1CE1}, {0x1CF7, 0x1CF7}, {0xA823, 0xA824}, {0xA827, 0xA827}, {0xA880, 0xA881}, {0xA8B4, 0xA8C3},
+    {0xA952, 0xA953}, {0xA983, 0xA983}, {0xA9B4, 0xA9B5}, {0xA9BA, 0xA9BB}, {0xA9BE, 0xA9C0}, {0xAA2F, 0xAA30},
+    {0xAA33, 0xAA34}, {0xAA4D, 0xAA4D}, {0xAAEB, 0xAAEB}, {0xAAEE, 0xAAEF}, {0xAAF5, 0xAAF5}, {0xABE3, 0xABE4},
+    {0xABE6, 0xABE7}, {0xABE9, 0xABEA}, {0xABEC, 0xABEC}, {0x11000, 0x11000}, {0x11002, 0x11002}, {0x11082, 0x11082},
+    {0x110B0, 0x110B2}, {0x110B7, 0x110B8}, {0x1112C, 0x1112C},
+};
+
+const Range kPrepend[] = {
+    {0x0600, 0x0605}, {0x06DD, 0x06DD}, {0x070F, 0x070F}, {0x0890, 0x0891}, {0x08E2, 0x08E2}, {0x0D4E, 0x0D4E},
+    {0x110BD, 0x110BD}, {0x110CD, 0x110CD}, {0x111C2, 0x111C3}, {0x1193F, 0x1193F}, {0x11941, 0x11941}, {0x11A3A, 0x11A3A},
+    {0x11A84, 0x11A89}, {0x11D46, 0x11D46},
+};
+
+const Range kPictographic[] = {
+    {0x00A9, 0x00A9}, {0x00AE, 0x00AE}, {0x203C, 0x203C}, {0x2049, 0x2049}, {0x2122, 0x2122}, {0x2139, 0x2139},
+    {0x2194, 0x2199}, {0x21A9, 0x21AA}, {0x231A, 0x231B}, {0x2328, 0x2328}, {0x2388, 0x2388}, {0x23CF, 0x23CF},
+    {0x23E9, 0x23F3}, {0x23F8, 0x23FA}, {0x24C2, 0x24C2}, {0x25AA, 0x25AB}, {0x25B6, 0x25B6}, {0x25C0, 0x25C0},
+    {0x25FB, 0x25FE}, {0x2600, 0x2605}, {0x2607, 0x2612}, {0x2614, 0x2685}, {0x2690, 0x2705}, {0x2708, 0x2712},
+    {0x2714, 0x2714}, {0x2716, 0x2716}, {0x271D, 0x271D}, {0x2721, 0x2721}, {0x2728, 0x2728}, {0x2733, 0x2734},
+    {0x2744, 0x2744}, {0x2747, 0x2747}, {0x274C, 0x274C}, {0x274E, 0x274E}, {0x2753, 0x2755}, {0x2757, 0x2757},
+    {0x2763, 0x2767}, {0x2795, 0x2797}, {0x27A1, 0x27A1}, {0x27B0, 0x27B0}, {0x27BF, 0x27BF}, {0x2934, 0x2935},
+    {0x2B05, 0x2B07}, {0x2B1B, 0x2B1C}, {0x2B50, 0x2B50}, {0x2B55, 0x2B55}, {0x3030, 0x3030}, {0x303D, 0x303D},
+    {0x3297, 0x3297}, {0x3299, 0x3299}, {0x1F000, 0x1F0FF}, {0x1F10D, 0x1F10F}, {0x1F12F, 0x1F12F}, {0x1F16C, 0x1F171},
+    {0x1F17E, 0x1F17F}, {0x1F18E, 0x1F18E}, {0x1F191, 0x1F19A}, {0x1F1AD, 0x1F1E5}, {0x1F201, 0x1F20F}, {0x1F21A, 0x1F21A},
+    {0x1F22F, 0x1F22F}, {0x1F232, 0x1F23A}, {0x1F23C, 0x1F23F}, {0x1F249, 0x1F3FA}, {0x1F400, 0x1F53D}, {0x1F546, 0x1F64F},
+    {0x1F680, 0x1F6FF}, {0x1F774, 0x1F77F}, {0x1F7D5, 0x1F7FF}, {0x1F80C, 0x1F80F}, {0x1F848, 0x1F84F}, {0x1F85A, 0x1F85F},
+    {0x1F888, 0x1F88F}, {0x1F8AE, 0x1F8FF}, {0x1F90C, 0x1F93A}, {0x1F93C, 0x1F945}, {0x1F947, 0x1FAFF}, {0x1FC00, 0x1FFFD},
+};
+
+// Indic conjunct break (GB9c): consonants and the viramas that link them.
+const Range kConsonant[] = {
+    {0x0915, 0x0939}, {0x0958, 0x095F}, {0x0978, 0x097F}, {0x0995, 0x09A8}, {0x09AA, 0x09B0}, {0x09B2, 0x09B2},
+    {0x09B6, 0x09B9}, {0x09DC, 0x09DD}, {0x09DF, 0x09DF}, {0x09F0, 0x09F1}, {0x0A95, 0x0AA8}, {0x0AAA, 0x0AB0},
+    {0x0AB2, 0x0AB3}, {0x0AB5, 0x0AB9}, {0x0AF9, 0x0AF9}, {0x0B15, 0x0B28}, {0x0B2A, 0x0B30}, {0x0B32, 0x0B33},
+    {0x0B35, 0x0B39}, {0x0B5C, 0x0B5D}, {0x0B5F, 0x0B5F}, {0x0B71, 0x0B71}, {0x0C15, 0x0C28}, {0x0C2A, 0x0C39},
+    {0x0C58, 0x0C5A}, {0x0D15, 0x0D3A},
+};
+
+bool is_linker(u32 cp) { return cp == 0x094D || cp == 0x09CD || cp == 0x0ACD || cp == 0x0B4D || cp == 0x0C4D || cp == 0x0D4D; }
+
+enum Gcb : u8 { Other, CR, LF, Control, Extend, ZWJ, RI, Prepend, SpacingMark, L, V, T, LV, LVT };
+
+Gcb gcb(u32 cp) {
+  if (cp < 0x7F) {
+    if (cp == '\r') return CR;
+    if (cp == '\n') return LF;
+    return cp < 0x20 ? Control : Other;
+  }
+  if (cp < 0x300) return in_ranges(kControl, IW_COUNT(kControl), cp) ? Control : Other;
+  if (cp == 0x200D) return ZWJ;
+  if (cp >= 0x1100 && cp <= 0x115F) return L;
+  if (cp >= 0xA960 && cp <= 0xA97C) return L;
+  if (cp >= 0x1160 && cp <= 0x11A7) return V;
+  if (cp >= 0xD7B0 && cp <= 0xD7C6) return V;
+  if (cp >= 0x11A8 && cp <= 0x11FF) return T;
+  if (cp >= 0xD7CB && cp <= 0xD7FB) return T;
+  if (cp >= 0xAC00 && cp <= 0xD7A3) return (cp - 0xAC00) % 28 == 0 ? LV : LVT;
+  if (cp >= 0x1F1E6 && cp <= 0x1F1FF) return RI;
+  if (in_ranges(kExtend, IW_COUNT(kExtend), cp)) return Extend;
+  if (in_ranges(kSpacingMark, IW_COUNT(kSpacingMark), cp)) return SpacingMark;
+  if (in_ranges(kControl, IW_COUNT(kControl), cp)) return Control;
+  if (in_ranges(kPrepend, IW_COUNT(kPrepend), cp)) return Prepend;
+  return Other;
+}
+
+bool pictographic(u32 cp) { return cp >= 0xA9 && in_ranges(kPictographic, IW_COUNT(kPictographic), cp); }
+bool consonant(u32 cp) { return cp >= 0x915 && cp <= 0xD3A && in_ranges(kConsonant, IW_COUNT(kConsonant), cp); }
+
+IW_INLINE u32 decode_at(Str text, u32 i, u32* cp) { return utf8_decode(text.ptr + i, text.len() - i, cp); }
+
+// Start of the code point before i (i > 0).
+u32 prev_cp_start(Str text, u32 i) {
+  u32 j = i - 1;
+  u32 floor = i >= 4 ? i - 4 : 0;
+  while (j > floor && ((u8)text[j] & 0xC0) == 0x80) j--;
+  // A lead byte whose sequence does not reach i decodes as one byte: step back one byte only.
+  u32 cp;
+  if (j + decode_at(text, j, &cp) != i) return i - 1;
+  return j;
+}
+
+bool cp_start(Str text, u32 i) { return i == 0 || i >= text.len() || ((u8)text[i] & 0xC0) != 0x80; }
+
+// The end of the extended grapheme cluster that starts at i.
+u32 cluster_end(Str text, u32 i) {
+  u32 len = (u32)text.len();
+  if (i >= len) return len;
+  u32 cp;
+  u32 j = i + decode_at(text, i, &cp);
+  Gcb prev = gcb(cp);
+  u32 ri = prev == RI ? 1 : 0;
+  bool pict = pictographic(cp);  // in an ExtPict Extend* run
+  bool pict_zwj = false;         // ExtPict Extend* ZWJ just seen
+  bool cons = consonant(cp);     // InCB consonant followed by extends or linkers only
+  bool linked = false;           // a linker followed the consonant
+  while (j < len) {
+    u32 c;
+    u32 n = decode_at(text, j, &c);
+    Gcb cur = gcb(c);
+    bool join;
+    if (prev == CR && cur == LF) join = true;
+    else if (prev == Control || prev == CR || prev == LF) join = false;
+    else if (cur == Control || cur == CR || cur == LF) join = false;
+    else if (prev == L && (cur == L || cur == V || cur == LV || cur == LVT)) join = true;
+    else if ((prev == LV || prev == V) && (cur == V || cur == T)) join = true;
+    else if ((prev == LVT || prev == T) && cur == T) join = true;
+    else if (cur == Extend || cur == ZWJ || cur == SpacingMark) join = true;
+    else if (prev == Prepend) join = true;
+    else if (cons && linked && consonant(c)) join = true;
+    else if (prev == ZWJ && pict_zwj && pictographic(c)) join = true;
+    else if (prev == RI && cur == RI && ri % 2 == 1) join = true;
+    else join = false;
+    if (!join) return j;
+    // State for the rules that look further back.
+    ri = cur == RI ? ri + 1 : 0;
+    if (pictographic(c)) {
+      pict = true;
+      pict_zwj = false;
+    } else if (cur == Extend) {
+      pict_zwj = false;
+    } else if (cur == ZWJ) {
+      pict_zwj = pict;
+      pict = false;
+    } else {
+      pict = pict_zwj = false;
+    }
+    if (consonant(c)) {
+      cons = true;
+      linked = false;
+    } else if (is_linker(c)) {
+      linked = linked || cons;
+    } else if (!(cur == Extend || cur == ZWJ)) {
+      cons = linked = false;
+    }
+    prev = cur;
+    j += n;
+  }
+  return len;
+}
+
+// No grapheme cluster can span i: both neighbors are below U+0300 and not CR LF.
+bool certain_boundary(Str text, u32 i) {
+  if (i == 0 || i >= text.len()) return true;
+  if (!cp_start(text, i)) return false;
+  u32 a, b;
+  decode_at(text, prev_cp_start(text, i), &a);
+  decode_at(text, i, &b);
+  return a < 0x300 && b < 0x300 && !(a == '\r' && b == '\n');
+}
+
+// A boundary at or before i from which clusters can be walked (at most 256 bytes back).
+u32 window_start(Str text, u32 i) {
+  u32 s = i;
+  while (s > 0 && !cp_start(text, s)) s--;
+  u32 floor = i > 256 ? i - 256 : 0;
+  while (s > floor && !certain_boundary(text, s)) s = prev_cp_start(text, s);
+  return s;
+}
+
+// The cluster [from, to) that contains byte i (i < text.len()).
+void containing(Str text, u32 i, u32* from, u32* to) {
+  u32 b = window_start(text, i);
+  for (;;) {
+    u32 e = cluster_end(text, b);
+    if (e > i || e >= text.len()) {
+      *from = b;
+      *to = e;
+      return;
+    }
+    b = e;
+  }
+}
+
+u32 builtin_next(Str text, u32 i) {
+  u32 len = (u32)text.len();
+  if (i >= len) return len;
+  // Fast path: an ASCII character followed by a character below U+0300.
+  u8 c = (u8)text[i];
+  if (c < 0x80 && c != '\r') {
+    if (i + 1 >= len) return len;
+    u8 d = (u8)text[i + 1];
+    if (d < 0x80 || d < 0xCC) return i + 1;  // lead bytes below 0xCC start code points below U+0300
+  }
+  return cluster_end(text, i);
+}
+
+u32 builtin_prev(Str text, u32 i) {
+  if (i == 0) return 0;
+  if (i > text.len()) i = (u32)text.len();
+  u32 p = prev_cp_start(text, i);
+  if (certain_boundary(text, p)) {
+    u32 cp;
+    decode_at(text, p, &cp);
+    if (cp < 0x300 && cp != '\n') return p;
+  }
+  u32 b = window_start(text, p);
+  for (;;) {
+    u32 e = cluster_end(text, b);
+    if (e >= i) return b;
+    b = e;
+  }
+}
+
+bool builtin_is_boundary(Str text, u32 i) {
+  if (i == 0 || i >= text.len()) return true;
+  if (!cp_start(text, i)) return false;
+  if (certain_boundary(text, i)) return true;
+  u32 from, to;
+  containing(text, i, &from, &to);
+  return from == i;
+}
+
+bool is_space_cp(u32 cp) {
+  return cp == 0x85 || cp == 0xA0 || cp == 0x1680 || (cp >= 0x2000 && cp <= 0x200A) || cp == 0x2028 || cp == 0x2029 ||
+         cp == 0x202F || cp == 0x205F || cp == 0x3000;
+}
+
+const Range kPunct[] = {
+    {0x00A1, 0x00A9}, {0x00AB, 0x00B1}, {0x00B4, 0x00B4}, {0x00B6, 0x00B8}, {0x00BB, 0x00BB}, {0x00BF, 0x00BF},
+    {0x00D7, 0x00D7}, {0x00F7, 0x00F7}, {0x02C2, 0x02C5}, {0x02D2, 0x02DF}, {0x037E, 0x037E}, {0x0387, 0x0387},
+    {0x055A, 0x055F}, {0x0589, 0x058A}, {0x05BE, 0x05BE}, {0x05C0, 0x05C0}, {0x05C3, 0x05C3}, {0x05F3, 0x05F4},
+    {0x0609, 0x060D}, {0x061B, 0x061B}, {0x061D, 0x061F}, {0x066A, 0x066D}, {0x06D4, 0x06D4}, {0x0964, 0x0965},
+    {0x0970, 0x0970}, {0x0E3F, 0x0E3F}, {0x0E4F, 0x0E4F}, {0x0E5A, 0x0E5B}, {0x2010, 0x2027}, {0x2030, 0x205E},
+    {0x207A, 0x207E}, {0x208A, 0x208E}, {0x20A0, 0x20CF}, {0x2100, 0x2101}, {0x2103, 0x2106}, {0x2108, 0x2109},
+    {0x2114, 0x2114}, {0x2116, 0x2118}, {0x211E, 0x2123}, {0x2125, 0x2125}, {0x2127, 0x2127}, {0x2129, 0x2129},
+    {0x212E, 0x212E}, {0x213A, 0x213B}, {0x2140, 0x2144}, {0x214A, 0x214D}, {0x214F, 0x214F}, {0x2190, 0x245F},
+    {0x249C, 0x24E9}, {0x2500, 0x2775}, {0x2794, 0x2BFF}, {0x2CF9, 0x2CFC}, {0x2CFE, 0x2CFF}, {0x2E00, 0x2E7F},
+    {0x2FF0, 0x2FFF}, {0x3001, 0x3004}, {0x3008, 0x3020}, {0x3030, 0x3030}, {0x303D, 0x303F}, {0x309B, 0x309C},
+    {0x30A0, 0x30A0}, {0x30FB, 0x30FB}, {0xFD3E, 0xFD3F}, {0xFE10, 0xFE19}, {0xFE30, 0xFE6F}, {0xFF01, 0xFF0F},
+    {0xFF1A, 0xFF20}, {0xFF3B, 0xFF40}, {0xFF5B, 0xFF65}, {0xFFE0, 0xFFEE}, {0xFFF9, 0xFFFD}, {0x1F000, 0x1FAFF},
+};
+
+CharCategory builtin_category(u32 cp) {
+  if (is_space_cp(cp)) return CatSpace;
+  if (in_ranges(kPunct, IW_COUNT(kPunct), cp)) return CatPunct;
+  if (pictographic(cp)) return CatPunct;
+  return CatWord;
+}
+
+const TextBoundaries kBuiltin = {builtin_next, builtin_prev, builtin_is_boundary, builtin_category, nullptr};
+const TextBoundaries* g_boundaries = &kBuiltin;
+
+bool is_han(u32 cp) {
+  return (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+         (cp >= 0x20000 && cp <= 0x2EBEF) || (cp >= 0x30000 && cp <= 0x3134F);
+}
+
+u32 cp_len(Str text, u32 i) {
+  u32 cp;
+  return decode_at(text, i, &cp);
+}
+
+bool ascii_range(Str text, u32 from, u32 to) {
+  for (u32 i = from; i < to; i++)
+    if ((u8)text[i] >= 0x80) return false;
+  return true;
+}
+
+// The word containing byte at inside the word-character run [from, to).
+void word_in_run(Str text, u32 from, u32 to, u32 at, u32* wf, u32* wt) {
+  if (g_boundaries->word_in_run && g_boundaries->word_in_run(text, from, to, at, wf, wt)) return;
+  // Built-in: an ideograph (with its marks) is a word; other word characters run until the next ideograph.
+  u32 cp;
+  decode_at(text, at, &cp);
+  if (is_han(cp)) {
+    u32 b, e;
+    containing(text, at, &b, &e);
+    *wf = max(b, from);
+    *wt = min(e, to);
+    return;
+  }
+  u32 s = at;
+  while (s > from) {
+    u32 p = prev_cp_start(text, s);
+    decode_at(text, p, &cp);
+    if (is_han(cp)) break;
+    s = p;
+  }
+  u32 e = at;
+  while (e < to) {
+    decode_at(text, e, &cp);
+    if (is_han(cp) && e > at) break;
+    if (is_han(cp)) {
+      e += cp_len(text, e);
+      break;
+    }
+    e += cp_len(text, e);
+  }
+  *wf = s;
+  *wt = e;
+}
+
+u32 group_end(Str text, u32 i) {
+  u32 len = (u32)text.len();
+  CharCategory cat = category_at(text, i);
+  u32 j = i + cp_len(text, i);
+  while (j < len && category_at(text, j) == cat) j += cp_len(text, j);
+  if (cat == CatWord && !ascii_range(text, i, j)) {
+    u32 wf, wt;
+    word_in_run(text, i, j, i, &wf, &wt);
+    if (wt > i && wt < j) j = wt;
+  }
+  return snap_grapheme(text, j, 1);
+}
+
+u32 group_start(Str text, u32 i) {
+  u32 p = prev_cp_start(text, i);
+  CharCategory cat = category_at(text, p);
+  u32 j = p;
+  while (j > 0) {
+    u32 q = prev_cp_start(text, j);
+    if (category_at(text, q) != cat) break;
+    j = q;
+  }
+  if (cat == CatWord && !ascii_range(text, j, i)) {
+    u32 wf, wt;
+    word_in_run(text, j, i, p, &wf, &wt);
+    if (wf > j && wf < i) j = wf;
+  }
+  return snap_grapheme(text, j, -1);
+}
+
+}  // namespace
+
+void set_text_boundaries(const TextBoundaries* b) { g_boundaries = b ? b : &kBuiltin; }
+const TextBoundaries& text_boundaries() { return *g_boundaries; }
+const TextBoundaries& builtin_text_boundaries() { return kBuiltin; }
+
+u32 next_grapheme(Str text, u32 i) { return g_boundaries->next_grapheme(text, i); }
+u32 prev_grapheme(Str text, u32 i) { return g_boundaries->prev_grapheme(text, i); }
+bool is_grapheme_boundary(Str text, u32 i) { return g_boundaries->is_grapheme_boundary(text, i); }
+
+u32 snap_grapheme(Str text, u32 i, i32 dir) {
+  if (i >= text.len()) return (u32)text.len();
+  if (is_grapheme_boundary(text, i)) return i;
+  if (g_boundaries == &kBuiltin) {
+    u32 from, to;
+    containing(text, i, &from, &to);
+    return dir > 0 ? to : from;
+  }
+  // Another implementation: walk to i from a code point boundary at or before it.
+  u32 s = i;
+  while (s > 0 && !cp_start(text, s)) s--;
+  while (s > 0 && !is_grapheme_boundary(text, s)) s = prev_grapheme(text, s);
+  for (u32 b = s;;) {
+    u32 e = next_grapheme(text, b);
+    if (e > i || e >= text.len()) return dir > 0 ? e : b;
+    b = e;
+  }
+}
+
+CharCategory category_at(Str text, u32 i) {
+  u32 cp;
+  decode_at(text, i, &cp);
+  if (cp < 128) {
+    if (cp == 32 || (cp >= 9 && cp <= 13)) return CatSpace;
+    if ((cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z') || cp == '_') return CatWord;
+    return CatPunct;
+  }
+  if (cp == 0xFFFC) return CatPunct;
+  return g_boundaries->category(cp);
+}
+
+u32 word_forward(Str text, u32 i, WordStyle style) {
+  u32 len = (u32)text.len();
+  u32 pos = i;
+  if (style == WordStyle::Start) {
+    if (pos < len && category_at(text, pos) != CatSpace) pos = group_end(text, pos);
+    while (pos < len && category_at(text, pos) == CatSpace) pos += cp_len(text, pos);
+    return pos;
+  }
+  while (pos < len && category_at(text, pos) == CatSpace) pos += cp_len(text, pos);
+  return pos < len ? group_end(text, pos) : len;
+}
+
+u32 word_backward(Str text, u32 i) {
+  u32 pos = i;
+  while (pos > 0 && category_at(text, prev_cp_start(text, pos)) == CatSpace) pos = prev_cp_start(text, pos);
+  return pos > 0 ? group_start(text, pos) : 0;
+}
+
+void word_at(Str text, u32 i, u32* from, u32* to) {
+  u32 len = (u32)text.len();
+  if (!len) {
+    *from = *to = 0;
+    return;
+  }
+  // Prefer the group after the offset, fall back to the one before it (clicking right after a word).
+  u32 at = i < len ? i : prev_cp_start(text, len);
+  while (at > 0 && !cp_start(text, at)) at--;
+  if (category_at(text, at) == CatSpace && at > 0 && category_at(text, prev_cp_start(text, at)) != CatSpace) at = prev_cp_start(text, at);
+  CharCategory cat = category_at(text, at);
+  u32 f = at, t = at + cp_len(text, at);
+  while (f > 0 && category_at(text, prev_cp_start(text, f)) == cat) f = prev_cp_start(text, f);
+  while (t < len && category_at(text, t) == cat) t += cp_len(text, t);
+  if (cat == CatWord && !ascii_range(text, f, t)) {
+    u32 wf, wt;
+    word_in_run(text, f, t, at, &wf, &wt);
+    f = max(f, wf);
+    t = min(t, wt);
+  }
+  *from = snap_grapheme(text, f, -1);
+  *to = snap_grapheme(text, t, 1);
+}
+
+}  // namespace iw::model

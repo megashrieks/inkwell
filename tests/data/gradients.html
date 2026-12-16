@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Reference for tests/test_gpu.cpp (gradients_match_edge): CSS linear gradients as Edge renders
+     them, at device scale 1. Regenerate with tools/edge_reference.ps1. Every box has a twin in the
+     test, with the same coordinates. -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  div { position: absolute; box-sizing: border-box; width: 200px; height: 60px; }
+</style>
+</head>
+<body>
+  <div style="left: 20px; top: 20px; border-radius: 8px; background: linear-gradient(90deg, #ef4444, #3b82f6)"></div>
+  <div style="left: 260px; top: 20px; background: linear-gradient(180deg, #10b981 0%, #f59e0b 50%, #8b5cf6 100%)"></div>
+  <div style="left: 20px; top: 100px; background: linear-gradient(135deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%)"></div>
+  <div style="left: 260px; top: 100px; border-radius: 12px; background: linear-gradient(to right in oklab, #ef4444, #3b82f6)"></div>
+  <div style="left: 20px; top: 180px; background: linear-gradient(45deg, #ffffff 0%, #ffffff 30%, #6366f1 30%, #6366f1 70%, #ffffff 70%)"></div>
+  <div style="left: 260px; top: 180px; background: linear-gradient(to right in oklab, #6366f1, #a855f7, #ec4899)"></div>
+  <div style="left: 20px; top: 260px; width: 60px; height: 150px; background: linear-gradient(20deg, #0ea5e9, #f43f5e)"></div>
+  <div style="left: 260px; top: 260px; background: linear-gradient(0deg, #dc2626 20%, #2563eb 80%)"></div>
+</body>
+</html>

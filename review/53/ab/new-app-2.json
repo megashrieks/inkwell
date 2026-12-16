@@ -1,0 +1,10 @@
+{
+  "startup_ms": {"process_to_main": 18.414, "main_to_first_batch": 8.086, "process_to_shown": 41.438, "rows_at_show": 145},
+  "shown_mb": {"private": 17.29, "private_ws": 13.42, "working_set": 28.12},
+  "folder": {"path": "%TEMP%\\iw-fs-bench\\files-100000", "rows": 99502, "first_rows_ms": 73.871, "all_rows_ms": 95.995, "batches": 2, "listing_ms": 92.557},
+  "scroll": {"frames": 590, "median_ms": 1.890, "p90_ms": 8.225, "max_ms": 14.283},
+  "filter": {"keystrokes": 50, "median_ms": 5.479, "p90_ms": 9.857, "max_ms": 12.748},
+  "end_mb": {"private": 69.44, "private_ws": 41.59, "working_set": 70.71, "peak_working_set": 74.23},
+  "document": {"elements": 588, "components": 61},
+  "idle": true
+}

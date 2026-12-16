@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Native gradient-stop and interpolation reference at device scale 1.
+     Each box matches its utility string below. Regenerate with tools/edge_reference.ps1. -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  div { position: absolute; box-sizing: border-box; width: 200px; height: 60px; }
+</style>
+</head>
+<body>
+  <!-- bg-linear-to-r from-red-500 to-blue-500 -->
+  <div style="left: 20px; top: 20px; background-image: linear-gradient(to right in oklab, oklch(60% 0.148 20) 0%, oklch(60% 0.148 254) 100%)"></div>
+  <!-- bg-linear-45 from-indigo-500 via-purple-500 to-pink-500 -->
+  <div style="left: 260px; top: 20px; background-image: linear-gradient(45deg in oklab, oklch(60% 0.148 275) 0%, oklch(60% 0.148 310) 50%, oklch(60% 0.148 345) 100%)"></div>
+  <!-- bg-linear-to-tr/srgb from-emerald-500 from-10% to-sky-500 to-90% -->
+  <div style="left: 20px; top: 100px; background-image: linear-gradient(to top right in srgb, oklch(60% 0.148 161) 10%, oklch(60% 0.148 224) 90%)"></div>
+  <!-- bg-linear-to-r/longer from-[#f43f5e] to-[#14b8a6] -->
+  <div style="left: 260px; top: 100px; background-image: linear-gradient(to right in oklch longer hue, #f43f5e 0%, #14b8a6 100%)"></div>
+  <!-- bg-radial from-amber-400 to-orange-600 -->
+  <div style="left: 20px; top: 180px; background-image: radial-gradient(in oklab, oklch(69% 0.14208 74) 0%, oklch(52% 0.1406 47) 100%)"></div>
+  <!-- bg-radial-[circle_at_25%_75%] from-white to-zinc-900 -->
+  <div style="left: 260px; top: 180px; background-image: radial-gradient(circle at 25% 75%, #fff 0%, oklch(28% 0.00572 280) 100%)"></div>
+  <!-- bg-conic-180 from-red-500 via-yellow-400 to-red-500 -->
+  <div style="left: 20px; top: 260px; background-image: conic-gradient(from 180deg in oklab, oklch(60% 0.148 20) 0%, oklch(69% 0.14208 99) 50%, oklch(60% 0.148 20) 100%)"></div>
+  <!-- bg-linear-to-b from-black/60 to-transparent -->
+  <div style="left: 260px; top: 260px; background-image: linear-gradient(to bottom in oklab, color-mix(in oklab, #000 60%, transparent) 0%, transparent 100%)"></div>
+  <!-- bg-[linear-gradient(135deg,#f97316,#db2777)] -->
+  <div style="left: 20px; top: 340px; background-image: linear-gradient(135deg,#f97316,#db2777)"></div>
+  <!-- bg-linear-to-r/hsl from-[#ef4444] to-[#3b82f6] -->
+  <div style="left: 260px; top: 340px; background-image: linear-gradient(to right in hsl, #ef4444 0%, #3b82f6 100%)"></div>
+</body>
+</html>

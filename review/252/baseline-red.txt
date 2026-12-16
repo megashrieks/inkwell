@@ -1,0 +1,75 @@
+tests\test_platform_win32.cpp:154: platform_win32_ime_minimized_restore: expected !w->ime_associated
+tests\test_platform_win32.cpp:158: platform_win32_ime_minimized_restore: expected ime_service_modules() == modules
+    left:  15
+    right: 0
+tests\test_platform_win32.cpp:154: platform_win32_ime_minimized_noactivate_restore: expected !w->ime_associated
+tests\test_platform_win32.cpp:158: platform_win32_ime_minimized_noactivate_restore: expected ime_service_modules() == modules
+    left:  15
+    right: 0
+tests\test_platform_win32.cpp:280: platform_win32_ime_first_field_composes_after_activation: expected fake.associated == IACE_DEFAULT
+    left:  0
+    right: 16
+tests\test_platform_win32.cpp:283: platform_win32_ime_first_field_composes_after_activation: expected fake.candidate.left == lroundf(caret.x0 * w->scale)
+    left:  0
+    right: 16
+tests\test_platform_win32.cpp:284: platform_win32_ime_first_field_composes_after_activation: expected fake.candidate.top == lroundf(caret.y0 * w->scale)
+    left:  0
+    right: 21
+tests\test_platform_win32.cpp:285: platform_win32_ime_first_field_composes_after_activation: expected fake.candidate.right == max(fake.candidate.left + 1, lroundf(caret.x1 * w->scale))
+    left:  0
+    right: 17
+tests\test_platform_win32.cpp:286: platform_win32_ime_first_field_composes_after_activation: expected fake.candidate.bottom == lroundf(caret.y1 * w->scale)
+    left:  0
+    right: 42
+tests\test_platform_win32.cpp:289: platform_win32_ime_first_field_composes_after_activation: expected state.composing && state.composition == Str("\xE3\x81\x8B")
+tests\test_platform_win32.cpp:291: platform_win32_ime_first_field_composes_after_activation: expected field->text == "\xE4\xBB\xAE"
+    left:  ""
+    right: "\xe4\xbb\xae"
+tests\test_platform_win32.cpp:312: platform_win32_ime_removed_dialog_discards_late_result: expected fake.notified == CPS_CANCEL
+    left:  0
+    right: 4
+tests\test_platform_win32.cpp:315: platform_win32_ime_removed_dialog_discards_late_result: expected t.base()->text == ""
+    left:  "\xe4\xbb\xae"
+    right: ""
+tests\test_platform_win32.cpp:318: platform_win32_ime_removed_dialog_discards_late_result: expected t.base()->text == "\xE4\xBB\xAE"
+    left:  "\xe4\xbb\xae\xe4\xbb\xae"
+    right: "\xe4\xbb\xae"
+tests\test_platform_win32.cpp:330: platform_win32_ime_refused_restore_retries_on_read: expected ime_before_read() != PM_REMOVE
+tests\test_platform_win32.cpp:331: platform_win32_ime_refused_restore_retries_on_read: expected !t.w->ime_associated && t.w->ime_dirty
+tests\test_platform_win32.cpp:336: platform_win32_ime_refused_restore_retries_on_read: expected t.w->ime_associated && fake.associated == IACE_DEFAULT
+tests\test_platform_win32.cpp:337: platform_win32_ime_refused_restore_retries_on_read: expected fake.associations == calls + 2
+    left:  2
+    right: 3
+tests\test_platform_win32.cpp:340: platform_win32_ime_refused_restore_retries_on_read: expected ime_before_read() != PM_REMOVE
+tests\test_platform_win32.cpp:342: platform_win32_ime_refused_restore_retries_on_read: expected t.w->ime_associated && t.w->ime_dirty
+tests\test_platform_win32.cpp:362: platform_win32_ime_tab_places_candidates_before_frame: expected fake.candidate.top > before.bottom
+tests\test_platform_win32.cpp:363: platform_win32_ime_tab_places_candidates_before_frame: expected fake.candidate.left == pt.x && fake.candidate.top == pt.y
+tests\test_platform_win32.cpp:367: platform_win32_ime_tab_places_candidates_before_frame: expected SendMessageW(h, WM_IME_REQUEST, IMR_QUERYCHARPOSITION, (LPARAM)&cp) == 1
+    left:  0
+    right: 1
+tests\test_platform_win32.cpp:368: platform_win32_ime_tab_places_candidates_before_frame: expected cp.pt.x == pt.x && cp.pt.y == pt.y
+FAIL platform_win32_ime_minimized_restore: tests\test_platform_win32.cpp:154 expected !w->ime_associated
+FAIL platform_win32_ime_minimized_restore: tests\test_platform_win32.cpp:158 expected ime_service_modules() == modules
+FAIL platform_win32_ime_minimized_noactivate_restore: tests\test_platform_win32.cpp:154 expected !w->ime_associated
+FAIL platform_win32_ime_minimized_noactivate_restore: tests\test_platform_win32.cpp:158 expected ime_service_modules() == modules
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:280 expected fake.associated == IACE_DEFAULT
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:283 expected fake.candidate.left == lroundf(caret.x0 * w->scale)
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:284 expected fake.candidate.top == lroundf(caret.y0 * w->scale)
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:285 expected fake.candidate.right == max(fake.candidate.left + 1, lroundf(caret.x1 * w->scale))
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:286 expected fake.candidate.bottom == lroundf(caret.y1 * w->scale)
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:289 expected state.composing && state.composition == Str("\xE3\x81\x8B")
+FAIL platform_win32_ime_first_field_composes_after_activation: tests\test_platform_win32.cpp:291 expected field->text == "\xE4\xBB\xAE"
+FAIL platform_win32_ime_removed_dialog_discards_late_result: tests\test_platform_win32.cpp:312 expected fake.notified == CPS_CANCEL
+FAIL platform_win32_ime_removed_dialog_discards_late_result: tests\test_platform_win32.cpp:315 expected t.base()->text == ""
+FAIL platform_win32_ime_removed_dialog_discards_late_result: tests\test_platform_win32.cpp:318 expected t.base()->text == "\xE4\xBB\xAE"
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:330 expected ime_before_read() != PM_REMOVE
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:331 expected !t.w->ime_associated && t.w->ime_dirty
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:336 expected t.w->ime_associated && fake.associated == IACE_DEFAULT
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:337 expected fake.associations == calls + 2
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:340 expected ime_before_read() != PM_REMOVE
+FAIL platform_win32_ime_refused_restore_retries_on_read: tests\test_platform_win32.cpp:342 expected t.w->ime_associated && t.w->ime_dirty
+FAIL platform_win32_ime_tab_places_candidates_before_frame: tests\test_platform_win32.cpp:362 expected fake.candidate.top > before.bottom
+FAIL platform_win32_ime_tab_places_candidates_before_frame: tests\test_platform_win32.cpp:363 expected fake.candidate.left == pt.x && fake.candidate.top == pt.y
+FAIL platform_win32_ime_tab_places_candidates_before_frame: tests\test_platform_win32.cpp:367 expected SendMessageW(h, WM_IME_REQUEST, IMR_QUERYCHARPOSITION, (LPARAM)&cp) == 1
+FAIL platform_win32_ime_tab_places_candidates_before_frame: tests\test_platform_win32.cpp:368 expected cp.pt.x == pt.x && cp.pt.y == pt.y
+0 passed, 6 failed, 1304 skipped (1474.0 ms)
